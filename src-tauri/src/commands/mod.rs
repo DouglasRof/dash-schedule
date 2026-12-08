@@ -1,20 +1,28 @@
-//! Comandos expostos ao frontend via `invoke`.
+//! Comandos expostos ao frontend via `invoke`. São finos: pegam a conexão
+//! e delegam para `crate::db`, onde fica a lógica (e os testes).
 
-use serde::Serialize;
-use tauri::AppHandle;
+mod app;
+mod checklist;
+mod projects;
+mod tags;
+mod tasks;
 
-#[derive(Debug, Serialize, PartialEq, Eq)]
-pub struct AppInfo {
-    pub name: String,
-    pub version: String,
-}
+pub use app::*;
+pub use checklist::*;
+pub use projects::*;
+pub use tags::*;
+pub use tasks::*;
 
-/// Retorna nome e versão do app (lidos do `tauri.conf.json`).
-#[tauri::command]
-pub fn app_info(app: AppHandle) -> AppInfo {
-    let pkg = app.package_info();
-    AppInfo {
-        name: pkg.name.clone(),
-        version: pkg.version.to_string(),
+use std::sync::{Mutex, MutexGuard};
+
+use rusqlite::Connection;
+
+/// Conexão única com o SQLite, compartilhada entre os comandos.
+pub struct Db(pub Mutex<Connection>);
+
+impl Db {
+    pub(crate) fn conn(&self) -> MutexGuard<'_, Connection> {
+        // Se um comando entrou em pânico com o lock, a conexão continua válida.
+        self.0.lock().unwrap_or_else(|e| e.into_inner())
     }
 }
