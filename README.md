@@ -3,7 +3,7 @@
 Gerenciador de tarefas diárias para desktop (Windows). Ele fica na bandeja do sistema, tem um modo
 flutuante e mostra o seu progresso, tudo com um design minimalista.
 
-> Status: **Fase 1 (MVP de tarefas)**. Veja o [roadmap](docs/ROADMAP.md).
+> Status: **Fase 2 (integração com o Windows)**. Veja o [roadmap](docs/ROADMAP.md).
 
 ## Stack
 
@@ -13,6 +13,14 @@ flutuante e mostra o seu progresso, tudo com um design minimalista.
 - Vitest + Testing Library
 - SQLite (rusqlite) no backend Rust
 - Zustand (estado) e lucide-react (ícones)
+
+## Uso
+
+- **Fechar a janela** não encerra o app: ele continua na bandeja (perto do relógio). Para sair,
+  clique com o botão direito no ícone e escolha **Sair**.
+- **`Ctrl+Alt+Y`** (de qualquer lugar): abre o app com o cursor em "nova tarefa".
+- **`Ctrl+N`**: nova tarefa · **`Esc`**: fecha o painel de detalhes.
+- **Janela flutuante**: botão no rodapé da barra lateral ou no menu da bandeja.
 
 ## Pré-requisitos
 

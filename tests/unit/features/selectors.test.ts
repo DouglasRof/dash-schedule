@@ -4,6 +4,7 @@ import {
   emptyFilters,
   matchesFilters,
   selectTasks,
+  todayProgress,
   type View,
 } from "@/features/tasks/selectors";
 import type { Task } from "@/types";
@@ -111,5 +112,12 @@ describe("contadores", () => {
       ],
     });
     expect(checklistProgress(t)).toEqual({ done: 1, total: 2 });
+  });
+});
+
+describe("todayProgress", () => {
+  it("conta concluídas hoje sobre o total do dia", () => {
+    // atrasada, hoje, hoje alta (abertas) + feita hoje
+    expect(todayProgress(all, today)).toEqual({ done: 1, total: 4 });
   });
 });

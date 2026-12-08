@@ -97,3 +97,9 @@ export function checklistProgress(task: Task): { done: number; total: number } {
     total: task.checklist.length,
   };
 }
+
+/** Progresso do dia: concluídas hoje / (abertas para hoje ou atrasadas + concluídas hoje). */
+export function todayProgress(tasks: Task[], today: string): { done: number; total: number } {
+  const todays = tasks.filter((t) => inView(t, { kind: "today" }, today));
+  return { done: todays.filter(isDone).length, total: todays.length };
+}

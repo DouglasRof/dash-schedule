@@ -1,7 +1,16 @@
 import { useState } from "react";
-import { CalendarDays, CheckCircle2, Hash, Inbox, Sun, Trash2 } from "lucide-react";
+import {
+  CalendarDays,
+  CheckCircle2,
+  Hash,
+  Inbox,
+  PictureInPicture2,
+  Sun,
+  Trash2,
+} from "lucide-react";
 import { ProjectNav } from "@/features/projects/ProjectNav";
 import { countOpen, type View } from "@/features/tasks/selectors";
+import { isDesktop, toggleFloatingWindow } from "@/services/desktop";
 import { useAppStore } from "@/store/appStore";
 import { NavItem } from "./NavItem";
 
@@ -39,6 +48,18 @@ export function Sidebar({ today }: { today: string }) {
 
       <ProjectNav today={today} />
       <TagNav />
+
+      {isDesktop() && (
+        <button
+          type="button"
+          onClick={() => void toggleFloatingWindow()}
+          title="Janela compacta sempre visível com as tarefas de hoje"
+          className="mt-auto flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-neutral-500 hover:bg-neutral-200/40 dark:hover:bg-neutral-800/50"
+        >
+          <PictureInPicture2 className="size-4" />
+          Janela flutuante
+        </button>
+      )}
     </nav>
   );
 }

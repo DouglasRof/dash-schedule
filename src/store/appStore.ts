@@ -60,7 +60,7 @@ export function toTaskInput(task: Task): TaskInput {
 }
 
 export function createAppStore(backend: Backend) {
-  return createStore<AppState>()((set, get) => {
+  const store = createStore<AppState>()((set, get) => {
     /** Executa uma operação; em caso de erro, guarda a mensagem para a UI mostrar. */
     async function run<T>(op: () => Promise<T>): Promise<T | undefined> {
       try {
@@ -193,6 +193,10 @@ export function createAppStore(backend: Backend) {
         }),
     };
   });
+
+  // Outra janela alterou os dados: recarrega
+  backend.subscribe(() => void store.getState().load());
+  return store;
 }
 
 export const appStore = createAppStore(defaultBackend());

@@ -35,6 +35,12 @@ export interface Backend {
   addChecklistItem(taskId: number, title: string): Promise<ChecklistItem>;
   updateChecklistItem(id: number, patch: ChecklistItemPatch): Promise<ChecklistItem>;
   deleteChecklistItem(id: number): Promise<void>;
+
+  /**
+   * Avisa quando os dados foram alterados por outra janela do app (ex.: tarefa
+   * concluída na janela flutuante). Retorna a função para cancelar.
+   */
+  subscribe(onChange: () => void): () => void;
 }
 
 /**

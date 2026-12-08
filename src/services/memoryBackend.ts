@@ -150,6 +150,9 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
     deleteChecklistItem: async (id) => {
       for (const task of tasks) task.checklist = task.checklist.filter((i) => i.id !== id);
     },
+
+    // Uma única janela no navegador: nada a sincronizar
+    subscribe: () => () => {},
   };
 
   if (!seed) return backend;

@@ -6,7 +6,9 @@ import { QuickAdd } from "@/features/tasks/QuickAdd";
 import { TaskDetail } from "@/features/tasks/TaskDetail";
 import { TaskList } from "@/features/tasks/TaskList";
 import { countOpen, type View } from "@/features/tasks/selectors";
+import { useDailyReminder } from "@/hooks/useDailyReminder";
 import { useToday } from "@/hooks/useToday";
+import { onFocusQuickAdd } from "@/services/desktop";
 import { useAppStore } from "@/store/appStore";
 import type { Project } from "@/types";
 import { parseISODate } from "@/utils/date";
@@ -46,6 +48,11 @@ export default function App() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useDailyReminder(tasks, today, loaded);
+
+  // Bandeja ou Ctrl+Alt+Y: janela aberta com o cursor no campo de nova tarefa
+  useEffect(() => onFocusQuickAdd(() => quickAddRef.current?.focus()), []);
 
   // Atalhos: Ctrl+N foca a adição rápida; Esc fecha o painel de detalhes
   useEffect(() => {
