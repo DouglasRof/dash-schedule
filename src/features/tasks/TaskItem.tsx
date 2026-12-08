@@ -1,4 +1,4 @@
-import { CalendarDays, ListChecks } from "lucide-react";
+import { CalendarDays, ListChecks, Repeat } from "lucide-react";
 import { Checkbox } from "@/components/Checkbox";
 import type { Project, Tag, Task } from "@/types";
 import { formatDue, type DueTone } from "@/utils/date";
@@ -34,15 +34,15 @@ export function TaskItem({
   const done = isDone(task);
   const progress = checklistProgress(task);
   const due = task.dueDate && !done ? formatDue(task.dueDate, today) : null;
-  const hasMeta = due || progress.total > 0 || project || tags.length > 0;
+  const hasMeta = due || progress.total > 0 || project || tags.length > 0 || task.routineId;
 
   return (
     <li
       onClick={onSelect}
       aria-selected={selected}
-      className={`group flex cursor-pointer gap-3 rounded-lg px-3 py-2.5 transition-colors ${
-        selected ? "bg-accent/10" : "hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
-      }`}
+      className={`group flex cursor-pointer gap-3 rounded-lg px-3 py-2.5 transition-[background-color,opacity] duration-300 ${
+        done ? "opacity-70" : ""
+      } ${selected ? "bg-accent/10" : "hover:bg-neutral-100 dark:hover:bg-neutral-800/60"}`}
     >
       <div className="pt-0.5">
         <Checkbox
@@ -62,6 +62,12 @@ export function TaskItem({
               <span className={`flex items-center gap-1 ${toneClass[due.tone]}`}>
                 <CalendarDays className="size-3" />
                 {due.label}
+              </span>
+            )}
+            {task.routineId !== null && (
+              <span className="flex items-center gap-1" title="Rotina">
+                <Repeat className="size-3" />
+                Rotina
               </span>
             )}
             {progress.total > 0 && (

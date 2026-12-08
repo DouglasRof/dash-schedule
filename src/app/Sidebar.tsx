@@ -1,10 +1,12 @@
 import { useState } from "react";
 import {
+  BarChart3,
   CalendarDays,
   CheckCircle2,
   Hash,
   Inbox,
   PictureInPicture2,
+  Repeat,
   Sun,
   Trash2,
 } from "lucide-react";
@@ -44,6 +46,21 @@ export function Sidebar({ today }: { today: string }) {
             onClick={() => setView(view)}
           />
         ))}
+      </ul>
+
+      <ul className="flex flex-col gap-0.5">
+        <NavItem
+          label="Rotinas"
+          icon={<Repeat className="size-4" />}
+          active={current.kind === "routines"}
+          onClick={() => setView({ kind: "routines" })}
+        />
+        <NavItem
+          label="Estatísticas"
+          icon={<BarChart3 className="size-4" />}
+          active={current.kind === "stats"}
+          onClick={() => setView({ kind: "stats" })}
+        />
       </ul>
 
       <ProjectNav today={today} />

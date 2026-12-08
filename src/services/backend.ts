@@ -5,6 +5,8 @@ import type {
   ChecklistItemPatch,
   Project,
   ProjectInput,
+  Routine,
+  RoutineInput,
   Tag,
   TagInput,
   Task,
@@ -31,6 +33,15 @@ export interface Backend {
   updateTask(id: number, input: TaskInput): Promise<Task>;
   setTaskCompleted(id: number, completed: boolean): Promise<Task>;
   deleteTask(id: number): Promise<void>;
+
+  /** `today` é a data local do usuário (`YYYY-MM-DD`). */
+  listRoutines(): Promise<Routine[]>;
+  createRoutine(input: RoutineInput, today: string): Promise<Routine>;
+  updateRoutine(id: number, input: RoutineInput, today: string): Promise<Routine>;
+  setRoutineActive(id: number, active: boolean, today: string): Promise<Routine>;
+  deleteRoutine(id: number): Promise<void>;
+  /** Cria as tarefas de hoje das rotinas; retorna quantas foram criadas. */
+  materializeRoutines(today: string): Promise<number>;
 
   addChecklistItem(taskId: number, title: string): Promise<ChecklistItem>;
   updateChecklistItem(id: number, patch: ChecklistItemPatch): Promise<ChecklistItem>;

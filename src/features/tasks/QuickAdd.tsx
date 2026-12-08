@@ -10,6 +10,8 @@ const placeholders: Record<View["kind"], string> = {
   all: "Adicionar tarefa",
   completed: "Adicionar tarefa",
   project: "Adicionar tarefa ao projeto",
+  routines: "Adicionar tarefa",
+  stats: "Adicionar tarefa",
 };
 
 /** Campo de adição rápida: digite e Enter. Herda o contexto da visão atual. */

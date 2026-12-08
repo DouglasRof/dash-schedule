@@ -64,6 +64,26 @@ describe("appStore", () => {
     expect(s().filters.tagId).toBeNull();
   });
 
+  it("rotinas: criar gera a tarefa de hoje; pausar remove; excluir limpa", async () => {
+    const { s } = setup();
+    const routine = await s().createRoutine({ title: "Beber água", weekdays: 127 });
+    expect(s().routines).toHaveLength(1);
+    expect(s().tasks).toMatchObject([{ title: "Beber água", routineId: routine!.id }]);
+
+    await s().materializeRoutines(s().tasks[0].dueDate!);
+    expect(s().tasks).toHaveLength(1); // não duplica
+
+    await s().updateRoutine(routine!.id, { title: "Beber 2L de água", weekdays: 127 });
+    expect(s().tasks[0].title).toBe("Beber 2L de água");
+
+    await s().toggleRoutine(routine!.id);
+    expect(s().routines[0].active).toBe(false);
+    expect(s().tasks).toHaveLength(0);
+
+    await s().deleteRoutine(routine!.id);
+    expect(s().routines).toHaveLength(0);
+  });
+
   it("guarda a mensagem de erro em vez de lançar", async () => {
     const { s } = setup();
     const result = await s().createTask({ title: "   " });

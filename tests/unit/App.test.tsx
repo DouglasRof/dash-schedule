@@ -30,7 +30,11 @@ describe("App", () => {
     expect(
       within(list).getByRole("checkbox", { name: 'Reabrir "Enviar relatório"' }),
     ).toBeChecked();
-    expect(screen.getByText(/0 tarefas abertas/)).toBeInTheDocument();
+    expect(screen.getByText(/1 de 1 concluídas hoje/)).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Progresso do dia" })).toHaveAttribute(
+      "aria-valuenow",
+      "100",
+    );
 
     // cria um projeto e adiciona tarefa nele
     await user.click(screen.getByRole("button", { name: "Novo projeto" }));
@@ -46,5 +50,27 @@ describe("App", () => {
     await user.clear(screen.getByLabelText("Buscar tarefas"));
     await user.type(screen.getByLabelText("Buscar tarefas"), "xyz");
     expect(screen.getByText("Nenhuma tarefa encontrada com esses filtros.")).toBeInTheDocument();
+    await user.clear(screen.getByLabelText("Buscar tarefas"));
+
+    // rotina todo dia: cria a tarefa de hoje
+    await user.click(screen.getByRole("button", { name: "Rotinas" }));
+    await user.click(screen.getByRole("button", { name: "Nova rotina" }));
+    await user.type(screen.getByLabelText("Título da rotina"), "Beber água");
+    await user.click(screen.getByRole("button", { name: "Todo dia" }));
+    await user.click(screen.getByRole("button", { name: "Criar rotina" }));
+    const routines = screen.getByRole("list", { name: "Rotinas" });
+    expect(within(routines).getByText("Beber água")).toBeInTheDocument();
+    expect(within(routines).getByText("Todo dia")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Hoje/ }));
+    expect(
+      within(screen.getByRole("list", { name: "Tarefas" })).getByText("Beber água"),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/1 de 2 concluídas hoje/)).toBeInTheDocument();
+
+    // estatísticas
+    await user.click(screen.getByRole("button", { name: "Estatísticas" }));
+    expect(screen.getByText("Concluídas por dia")).toBeInTheDocument();
+    expect(screen.getByText("Concluídas hoje").nextSibling).toHaveTextContent("1");
   });
 });

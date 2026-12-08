@@ -34,6 +34,17 @@ export const tauriBackend: Backend = {
   setTaskCompleted: (id, completed) => mutate("set_task_completed", { id, completed }),
   deleteTask: (id) => mutate("delete_task", { id }),
 
+  listRoutines: () => invoke("list_routines"),
+  createRoutine: (input, today) => mutate("create_routine", { input, today }),
+  updateRoutine: (id, input, today) => mutate("update_routine", { id, input, today }),
+  setRoutineActive: (id, active, today) => mutate("set_routine_active", { id, active, today }),
+  deleteRoutine: (id) => mutate("delete_routine", { id }),
+  materializeRoutines: async (today) => {
+    const created = await invoke<number>("materialize_routines", { today });
+    if (created > 0) await emit<DataChanged>(DATA_CHANGED, { source: getCurrentWindow().label });
+    return created;
+  },
+
   addChecklistItem: (taskId, title) => mutate("add_checklist_item", { taskId, title }),
   updateChecklistItem: (id, patch) => mutate("update_checklist_item", { id, patch }),
   deleteChecklistItem: (id) => mutate("delete_checklist_item", { id }),

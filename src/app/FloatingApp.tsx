@@ -37,11 +37,19 @@ type Mode = "island" | "panel" | "closing";
  */
 export default function FloatingApp() {
   const load = useAppStore((s) => s.load);
+  const loaded = useAppStore((s) => s.loaded);
+  const materializeRoutines = useAppStore((s) => s.materializeRoutines);
+  const today = useToday();
   const [mode, setMode] = useState<Mode>("island");
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  // A janela principal pode estar escondida: a flutuante também cria as tarefas das rotinas
+  useEffect(() => {
+    if (loaded) void materializeRoutines(today);
+  }, [loaded, today, materializeRoutines]);
 
   // O Rust avisa depois de redimensionar a janela
   useEffect(

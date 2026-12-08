@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Trash2, X } from "lucide-react";
+import { Plus, Repeat, Trash2, X } from "lucide-react";
 import { Checkbox } from "@/components/Checkbox";
 import { useAppStore } from "@/store/appStore";
 import type { Task } from "@/types";
@@ -20,6 +20,8 @@ export function TaskDetail({ task }: { task: Task }) {
   const deleteTask = useAppStore((s) => s.deleteTask);
   const createTag = useAppStore((s) => s.createTag);
   const selectTask = useAppStore((s) => s.selectTask);
+  const setView = useAppStore((s) => s.setView);
+  const routine = useAppStore((s) => s.routines.find((r) => r.id === task.routineId));
 
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description);
@@ -87,6 +89,20 @@ export function TaskDetail({ task }: { task: Task }) {
             }`}
           />
         </div>
+
+        {routine && (
+          <button
+            type="button"
+            onClick={() => setView({ kind: "routines" })}
+            className="flex items-center gap-2 rounded-md bg-neutral-100 px-2.5 py-2 text-left text-xs text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
+          >
+            <Repeat className="size-3.5 shrink-0" />
+            <span>
+              Tarefa de hoje da rotina <strong>{routine.title}</strong>. Mudanças aqui valem só para
+              hoje; para mudar todos os dias, edite a rotina.
+            </span>
+          </button>
+        )}
 
         <div className="grid grid-cols-2 gap-3">
           <div>

@@ -10,6 +10,7 @@ const base: Omit<Task, "id" | "title" | "dueDate"> = {
   updatedAt: "",
   checklist: [],
   tagIds: [],
+  routineId: null,
 };
 const t = (id: number, title: string, dueDate: string | null, done = false): Task => ({
   ...base,

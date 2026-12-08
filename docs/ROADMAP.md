@@ -48,6 +48,20 @@
 - [x] Janelas sincronizadas: o que muda numa aparece na outra
 - [ ] Opacidade ajustável e posição arrastável da ilha (adiadas para a Fase 5)
 
+## Fase 3: Feedback, estatísticas e rotinas ✅
+
+- [x] **Rotinas**: tarefas que se repetem em dias da semana (ex.: "Beber água" de segunda a
+      sexta). Cada dia vira uma tarefa normal, criada ao abrir o app ou virar o dia
+  - Editar a rotina atualiza as tarefas pendentes; pausar e excluir removem as pendentes
+  - Rotina de um dia passado não feita conta como "perdida": sai das listas (não acumula
+    atrasadas), mas entra nas estatísticas
+- [x] Barra de progresso do dia (Hoje) e do projeto no cabeçalho
+- [x] Tela de estatísticas: concluídas hoje, últimos 7 dias, sequência (atual e recorde),
+      atrasadas, gráfico de concluídas por dia (14 dias, com tooltip e tabela), cumprimento das
+      rotinas, progresso por projeto, abertas por prioridade
+- [x] Microanimações: checkbox ao concluir, transições de progresso; respeita "reduzir
+      movimento" do Windows
+
 ## Pós-1.0 (backlog)
 
-Tarefas recorrentes, Pomodoro, sincronização na nuvem, Kanban, integração com calendário, versão mobile.
+Checklist modelo nas rotinas, Pomodoro, sincronização na nuvem, Kanban, integração com calendário, versão mobile.

@@ -1,10 +1,13 @@
 import { createStore, useStore } from "zustand";
 import { defaultBackend, type Backend } from "@/services/backend";
 import { emptyFilters, type TaskFilters, type View } from "@/features/tasks/selectors";
+import { todayISO } from "@/utils/date";
 import type {
   ChecklistItemPatch,
   Project,
   ProjectInput,
+  Routine,
+  RoutineInput,
   Tag,
   TagInput,
   Task,
@@ -15,6 +18,7 @@ export interface AppState {
   projects: Project[];
   tags: Tag[];
   tasks: Task[];
+  routines: Routine[];
   loaded: boolean;
   error: string | null;
 
@@ -44,6 +48,13 @@ export interface AppState {
 
   createTag(input: TagInput): Promise<Tag | undefined>;
   deleteTag(id: number): Promise<void>;
+
+  /** Cria as tarefas de hoje das rotinas (ao abrir o app e na virada do dia). */
+  materializeRoutines(today: string): Promise<void>;
+  createRoutine(input: RoutineInput): Promise<Routine | undefined>;
+  updateRoutine(id: number, input: RoutineInput): Promise<void>;
+  toggleRoutine(id: number): Promise<void>;
+  deleteRoutine(id: number): Promise<void>;
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -74,6 +85,12 @@ export function createAppStore(backend: Backend) {
     const replaceTask = (task: Task) =>
       set((s) => ({ tasks: s.tasks.map((t) => (t.id === task.id ? task : t)) }));
 
+    /** Rotinas criam/alteram/removem tarefas: recarrega a lista. */
+    const refreshTasks = async () => set({ tasks: await backend.listTasks() });
+
+    const replaceRoutine = (routine: Routine) =>
+      set((s) => ({ routines: s.routines.map((r) => (r.id === routine.id ? routine : r)) }));
+
     const mapChecklist = (taskId: number, fn: (items: Task["checklist"]) => Task["checklist"]) =>
       set((s) => ({
         tasks: s.tasks.map((t) => (t.id === taskId ? { ...t, checklist: fn(t.checklist) } : t)),
@@ -83,6 +100,7 @@ export function createAppStore(backend: Backend) {
       projects: [],
       tags: [],
       tasks: [],
+      routines: [],
       loaded: false,
       error: null,
       view: { kind: "today" },
@@ -91,12 +109,13 @@ export function createAppStore(backend: Backend) {
 
       load: () =>
         run(async () => {
-          const [projects, tags, tasks] = await Promise.all([
+          const [projects, tags, tasks, routines] = await Promise.all([
             backend.listProjects(),
             backend.listTags(),
             backend.listTasks(),
+            backend.listRoutines(),
           ]);
-          set({ projects, tags, tasks, loaded: true });
+          set({ projects, tags, tasks, routines, loaded: true });
         }),
 
       setView: (view) => set({ view, selectedTaskId: null }),
@@ -189,7 +208,45 @@ export function createAppStore(backend: Backend) {
             tags: s.tags.filter((t) => t.id !== id),
             tasks: s.tasks.map((t) => ({ ...t, tagIds: t.tagIds.filter((tag) => tag !== id) })),
             filters: s.filters.tagId === id ? { ...s.filters, tagId: null } : s.filters,
+            routines: s.routines.map((r) => ({
+              ...r,
+              tagIds: r.tagIds.filter((tag) => tag !== id),
+            })),
           }));
+        }),
+
+      materializeRoutines: (today) =>
+        run(async () => {
+          if ((await backend.materializeRoutines(today)) > 0) await refreshTasks();
+        }),
+
+      createRoutine: (input) =>
+        run(async () => {
+          const routine = await backend.createRoutine(input, todayISO());
+          set((s) => ({ routines: [...s.routines, routine] }));
+          await refreshTasks();
+          return routine;
+        }),
+
+      updateRoutine: (id, input) =>
+        run(async () => {
+          replaceRoutine(await backend.updateRoutine(id, input, todayISO()));
+          await refreshTasks();
+        }),
+
+      toggleRoutine: (id) =>
+        run(async () => {
+          const current = get().routines.find((r) => r.id === id);
+          if (!current) return;
+          replaceRoutine(await backend.setRoutineActive(id, !current.active, todayISO()));
+          await refreshTasks();
+        }),
+
+      deleteRoutine: (id) =>
+        run(async () => {
+          await backend.deleteRoutine(id);
+          set((s) => ({ routines: s.routines.filter((r) => r.id !== id) }));
+          await refreshTasks();
         }),
     };
   });
