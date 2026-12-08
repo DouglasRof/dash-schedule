@@ -25,9 +25,25 @@ const PANEL_MARGIN: f64 = 12.0;
 /// reabriria o painel que acabou de fechar.
 const REOPEN_GUARD: Duration = Duration::from_millis(300);
 
+/// Logo depois de abrir, o Windows pode devolver o foco para a barra de tarefas
+/// (clique na bandeja) ou para outro programa. Nesse intervalo, perder o foco
+/// não recolhe o painel: ele pega o foco de volta.
+const OPEN_GRACE: Duration = Duration::from_millis(600);
+
 #[derive(Default)]
 pub struct PanelState {
     last_auto_hide: Mutex<Option<Instant>>,
+    last_shown: Mutex<Option<Instant>>,
+}
+
+fn now_in(slot: &Mutex<Option<Instant>>) {
+    *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
+}
+
+fn within(slot: &Mutex<Option<Instant>>, window: Duration) -> bool {
+    slot.lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .is_some_and(|t| t.elapsed() < window)
 }
 
 fn reveal(window: &WebviewWindow) {
@@ -100,29 +116,39 @@ pub fn hide_floating(app: &AppHandle) {
 
 /// O painel perdeu o foco (clique em outro programa): recolhe, como os painéis do Windows.
 pub fn on_panel_blur(window: &Window) {
+    let state = window.app_handle().try_state::<PanelState>();
+    if let Some(state) = &state
+        && within(&state.last_shown, OPEN_GRACE)
+    {
+        // Acabou de abrir: o foco foi "roubado", não foi o usuário clicando fora
+        let _ = window.set_focus();
+        return;
+    }
     let _ = window.hide();
-    if let Some(state) = window.app_handle().try_state::<PanelState>() {
-        *state
-            .last_auto_hide
-            .lock()
-            .unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
+    if let Some(state) = state {
+        now_in(&state.last_auto_hide);
     }
 }
 
 fn hidden_just_now(app: &AppHandle) -> bool {
     app.try_state::<PanelState>()
-        .and_then(|s| *s.last_auto_hide.lock().unwrap_or_else(|e| e.into_inner()))
-        .is_some_and(|t| t.elapsed() < REOPEN_GUARD)
+        .is_some_and(|s| within(&s.last_auto_hide, REOPEN_GUARD))
 }
 
 fn show_panel(app: &AppHandle, panel: &WebviewWindow) {
-    if let Some(main) = app.get_webview_window(MAIN) {
-        let _ = main.hide();
-    }
     if let Err(e) = place_above_tray(panel) {
         eprintln!("não foi possível posicionar o painel: {e}");
     }
+    if let Some(state) = app.try_state::<PanelState>() {
+        now_in(&state.last_shown);
+    }
+    // Primeiro mostra o painel e dá o foco a ele; só depois esconde a principal.
+    // Na ordem inversa, o Windows passaria o foco para outro programa e o
+    // painel recolheria na hora.
     reveal(panel);
+    if let Some(main) = app.get_webview_window(MAIN) {
+        let _ = main.hide();
+    }
 }
 
 /// Canto inferior direito da área útil do monitor principal, ou seja, logo
