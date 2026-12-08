@@ -8,8 +8,9 @@ pub fn show_main_window(app: AppHandle) {
     window::show_main(&app);
 }
 
+// Comandos que podem criar janelas precisam ser async (ver window::toggle_floating)
 #[tauri::command]
-pub fn toggle_floating_window(app: AppHandle) -> Result<()> {
+pub async fn toggle_floating_window(app: AppHandle) -> Result<()> {
     Ok(window::toggle_floating(&app)?)
 }
 

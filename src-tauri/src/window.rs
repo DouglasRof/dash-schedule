@@ -48,7 +48,18 @@ pub fn toggle_floating(app: &AppHandle) -> tauri::Result<()> {
             reveal(&window);
             Ok(())
         }
-        None => create_floating(app).map(|_| ()),
+        None => {
+            // No Windows, criar uma janela dentro de um comando síncrono ou de um
+            // evento do menu trava o WebView2 (a janela fica em branco). Por isso
+            // a criação roda numa tarefa assíncrona.
+            let app = app.clone();
+            tauri::async_runtime::spawn(async move {
+                if let Err(e) = create_floating(&app) {
+                    eprintln!("não foi possível abrir a janela flutuante: {e}");
+                }
+            });
+            Ok(())
+        }
     }
 }
 
