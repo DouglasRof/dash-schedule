@@ -3,7 +3,7 @@
 Gerenciador de tarefas diárias para desktop (Windows). Ele fica na bandeja do sistema, tem um modo
 flutuante e mostra o seu progresso, tudo com um design minimalista.
 
-> Status: **Fase 0 (fundação)**. Veja o [roadmap](docs/ROADMAP.md).
+> Status: **Fase 1 (MVP de tarefas)**. Veja o [roadmap](docs/ROADMAP.md).
 
 ## Stack
 
@@ -11,7 +11,8 @@ flutuante e mostra o seu progresso, tudo com um design minimalista.
 - React 19 + TypeScript + Vite
 - Tailwind CSS 4
 - Vitest + Testing Library
-- SQLite (a partir da Fase 1)
+- SQLite (rusqlite) no backend Rust
+- Zustand (estado) e lucide-react (ícones)
 
 ## Pré-requisitos
 
