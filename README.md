@@ -21,7 +21,8 @@ flutuante e mostra o seu progresso, tudo com um design minimalista.
 - **`Ctrl+Alt+Y`** (de qualquer lugar): abre o app com o cursor em "nova tarefa".
 - **`Ctrl+N`**: nova tarefa · **`Esc`**: fecha o painel de detalhes.
 - **Painel rápido**: clique no ícone da bandeja (ou no botão do rodapé da barra lateral). Abre
-  perto do relógio com as tarefas de hoje e recolhe ao clicar fora (ou com `Esc`).
+  perto do relógio com as tarefas de hoje. Ao clicar fora (ou com `Esc`), minimiza para a
+  barra de tarefas; clique no botão do Task App para trazê-lo de volta. O X leva para a bandeja.
 
 ## Pré-requisitos
 

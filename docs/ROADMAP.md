@@ -37,8 +37,8 @@
       Painel rápido, Iniciar com o Windows, Sair
 - [x] Segundo plano: fechar a janela (X ou Alt+F4) esconde na bandeja; só "Sair" encerra
 - [x] Painel rápido: abre no canto da barra de tarefas (perto do relógio) deslizando para cima,
-      com as tarefas e o progresso do dia; esconde a janela principal ao abrir e recolhe sozinho
-      ao clicar fora; criado só no primeiro uso
+      com as tarefas e o progresso do dia; esconde a janela principal ao abrir; ao clicar fora,
+      minimiza para o botão da barra de tarefas; criado só no primeiro uso
 - [x] Atalho global `Ctrl+Alt+Y`: abre o app pronto para adicionar tarefa (ou esconde, se já em foco)
 - [x] Início automático com o Windows (abre direto na bandeja)
 - [x] Instância única: abrir o app de novo só mostra a janela existente

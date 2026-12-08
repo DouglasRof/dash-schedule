@@ -10,7 +10,7 @@ import {
   todayProgress,
 } from "@/features/tasks/selectors";
 import { useToday } from "@/hooks/useToday";
-import { hideFloatingWindow, showMainWindow } from "@/services/desktop";
+import { hideFloatingWindow, showMainWindow, toggleFloatingWindow } from "@/services/desktop";
 import { useAppStore } from "@/store/appStore";
 
 const TODAY = { kind: "today" } as const;
@@ -54,7 +54,8 @@ export default function FloatingApp() {
   }, [load]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && void hideFloatingWindow();
+    // Esc recolhe o painel para o botão da barra de tarefas (como clicar fora)
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && void toggleFloatingWindow();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
@@ -88,6 +89,7 @@ export default function FloatingApp() {
         <button
           type="button"
           onClick={() => void hideFloatingWindow()}
+          title="Fechar (o app continua na bandeja)"
           aria-label="Fechar painel"
           className="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
         >

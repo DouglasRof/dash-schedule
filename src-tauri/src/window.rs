@@ -82,11 +82,13 @@ pub fn toggle_main(app: &AppHandle) {
     }
 }
 
-/// Abre ou fecha o painel rápido. Ao abrir, a janela principal é escondida.
+/// Abre ou recolhe o painel rápido. Ao abrir, a janela principal é escondida.
+/// No modo flutuante o painel tem botão na barra de tarefas: recolher é
+/// minimizar para esse botão, e clicar nele traz o painel de volta.
 /// O painel é criado só na primeira vez, para não gastar memória à toa.
 pub fn toggle_floating(app: &AppHandle) -> tauri::Result<()> {
     match app.get_webview_window(FLOATING) {
-        Some(panel) if panel.is_visible()? => panel.hide(),
+        Some(panel) if panel.is_visible()? && !panel.is_minimized()? => panel.minimize(),
         Some(_) if hidden_just_now(app) => Ok(()),
         Some(panel) => {
             show_panel(app, &panel);
@@ -114,7 +116,8 @@ pub fn hide_floating(app: &AppHandle) {
     }
 }
 
-/// O painel perdeu o foco (clique em outro programa): recolhe, como os painéis do Windows.
+/// O painel perdeu o foco (clique em outro programa): minimiza para o botão da
+/// barra de tarefas, de onde volta com um clique.
 pub fn on_panel_blur(window: &Window) {
     let state = window.app_handle().try_state::<PanelState>();
     if let Some(state) = &state
@@ -124,7 +127,7 @@ pub fn on_panel_blur(window: &Window) {
         let _ = window.set_focus();
         return;
     }
-    let _ = window.hide();
+    let _ = window.minimize();
     if let Some(state) = state {
         now_in(&state.last_auto_hide);
     }
@@ -167,12 +170,13 @@ fn place_above_tray(panel: &WebviewWindow) -> tauri::Result<()> {
 
 fn create_panel(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     WebviewWindowBuilder::new(app, FLOATING, WebviewUrl::App("index.html".into()))
-        .title("Task App: Hoje")
+        .title("Task App")
         .inner_size(PANEL_WIDTH, PANEL_HEIGHT)
         .resizable(false)
         .decorations(false)
         .always_on_top(true)
-        .skip_taskbar(true)
+        // Botão na barra de tarefas: é por ele que o painel volta depois de recolher
+        .skip_taskbar(false)
         .shadow(true)
         // Criado escondido: só aparece depois de posicionado
         .visible(false)
