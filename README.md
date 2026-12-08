@@ -21,8 +21,8 @@ flutuante e mostra o seu progresso, tudo com um design minimalista.
 - **`Ctrl+Alt+Y`** (de qualquer lugar): abre o app com o cursor em "nova tarefa".
 - **`Ctrl+N`**: nova tarefa · **`Esc`**: fecha o painel de detalhes.
 - **Modo flutuante**: botão no rodapé da barra lateral (ou no menu da bandeja). A janela some e
-  fica uma ilha pequena na borda direita da tela; clique nela para ver as tarefas de hoje.
-  Clicar fora (ou `Esc`) recolhe. Para voltar à janela normal, use o botão ⤢ do painel.
+  fica uma ilha pequena colada na borda direita da tela; clique nela para ver as tarefas de
+  hoje. Clicar fora, `Esc` ou X recolhe. Para voltar à janela normal, use o botão ⤢ do painel.
 
 ## Pré-requisitos
 

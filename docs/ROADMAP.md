@@ -36,9 +36,10 @@
 - [x] Ícone na bandeja: clique esquerdo abre o app; menu com Abrir, Nova tarefa, Modo flutuante,
       Iniciar com o Windows, Sair
 - [x] Segundo plano: fechar a janela (X ou Alt+F4) esconde na bandeja; só "Sair" encerra
-- [x] Modo flutuante: a janela some e fica uma ilha preta pequena na borda direita da tela;
-      clicar na ilha expande o painel com as tarefas e o progresso do dia; clicar fora ou `Esc`
-      recolhe; sem botão na barra de tarefas (só o modo janela normal tem)
+- [x] Modo flutuante: a janela some e fica uma ilha preta pequena colada na borda direita da
+      tela; clicar na ilha faz ela crescer até virar o painel com as tarefas e o progresso do
+      dia; clicar fora, `Esc` ou X encolhe de volta; sem botão na barra de tarefas (só o modo
+      janela normal tem)
 - [x] Atalho global `Ctrl+Alt+Y`: abre o app pronto para adicionar tarefa (ou esconde, se já em foco)
 - [x] Início automático com o Windows (abre direto na bandeja)
 - [x] Instância única: abrir o app de novo só mostra a janela existente

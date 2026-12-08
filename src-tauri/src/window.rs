@@ -20,13 +20,17 @@ pub const FLOATING: &str = "floating";
 pub const EVENT_FOCUS_QUICK_ADD: &str = "focus-quick-add";
 /// Evento enviado à janela flutuante: `true` = painel expandido, `false` = ilha.
 pub const EVENT_FLOATING_EXPANDED: &str = "floating-expanded";
+/// Evento enviado à janela flutuante quando ela perde o foco expandida: o
+/// frontend anima o painel encolhendo e então pede para recolher.
+pub const EVENT_FLOATING_COLLAPSE: &str = "floating-collapse";
 
-/// Tamanhos da janela flutuante (pontos lógicos). Incluem uma folga
-/// transparente em volta, para a sombra desenhada pelo CSS.
-const ISLAND_SIZE: (f64, f64) = (60.0, 60.0);
-const PANEL_SIZE: (f64, f64) = (356.0, 496.0);
-/// Distância até a borda direita da área útil da tela.
-const EDGE_MARGIN: f64 = 4.0;
+/// Tamanhos da janela flutuante (pontos lógicos). A janela é transparente e
+/// colada na borda direita; a ilha e o painel são desenhados pelo CSS
+/// alinhados à direita e centralizados na vertical. Como a ilha fica no mesmo
+/// ponto da tela nos dois tamanhos, a troca de tamanho não aparece.
+/// A folga transparente em volta é para a sombra.
+const ISLAND_SIZE: (f64, f64) = (64.0, 80.0);
+const PANEL_SIZE: (f64, f64) = (360.0, 500.0);
 
 /// Logo depois de expandir, o Windows pode devolver o foco a outro programa.
 /// Nesse intervalo, perder o foco não recolhe o painel: ele pega o foco de volta.
@@ -133,7 +137,8 @@ pub fn on_floating_blur(window: &Window) {
         let _ = window.set_focus();
         return;
     }
-    let _ = set_floating_expanded(app, false);
+    // O frontend anima o painel encolhendo e depois chama `set_floating_expanded(false)`
+    let _ = app.emit_to(FLOATING, EVENT_FLOATING_COLLAPSE, ());
 }
 
 fn enter_floating(app: &AppHandle, floating: &WebviewWindow) -> tauri::Result<()> {
@@ -146,7 +151,7 @@ fn enter_floating(app: &AppHandle, floating: &WebviewWindow) -> tauri::Result<()
     Ok(())
 }
 
-/// Ajusta tamanho e posição: encostada na borda direita da área útil do monitor
+/// Ajusta tamanho e posição: colada na borda direita da área útil do monitor
 /// principal, centralizada na vertical (o painel cresce para a esquerda).
 fn resize(app: &AppHandle, floating: &WebviewWindow, expanded: bool) -> tauri::Result<()> {
     if let Some(state) = app.try_state::<FloatingState>() {
@@ -169,8 +174,7 @@ fn resize(app: &AppHandle, floating: &WebviewWindow, expanded: bool) -> tauri::R
             (width * scale).round() as i32,
             (height * scale).round() as i32,
         );
-        let margin = (EDGE_MARGIN * scale).round() as i32;
-        let x = area.position.x + area.size.width as i32 - w - margin;
+        let x = area.position.x + area.size.width as i32 - w;
         let center_y = area.position.y + area.size.height as i32 / 2;
         let max_y = area.position.y + area.size.height as i32 - h;
         let y = (center_y - h / 2).clamp(area.position.y, max_y.max(area.position.y));

@@ -45,3 +45,13 @@ export function onFloatingExpanded(handler: ExpandedListener): () => void {
   const unlisten = listen<boolean>("floating-expanded", (e) => handler(e.payload));
   return () => void unlisten.then((fn) => fn());
 }
+
+/** O painel perdeu o foco: o frontend deve animar o recolhimento e então recolher. */
+export function onFloatingCollapse(handler: () => void): () => void {
+  if (!isTauri()) {
+    window.addEventListener("blur", handler);
+    return () => window.removeEventListener("blur", handler);
+  }
+  const unlisten = listen("floating-collapse", handler);
+  return () => void unlisten.then((fn) => fn());
+}
