@@ -1,12 +1,34 @@
-//! Janelas do app: principal (escondida na bandeja ao fechar) e flutuante.
+//! Janelas do app: a principal (escondida na bandeja ao fechar) e o painel
+//! rápido ("floating"), que abre no canto da barra de tarefas, perto do relógio.
 
-use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use tauri::{
+    AppHandle, Emitter, Manager, PhysicalPosition, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+    Window,
+};
 
 pub const MAIN: &str = "main";
 pub const FLOATING: &str = "floating";
 
 /// Evento enviado à janela principal para focar o campo de nova tarefa.
 pub const EVENT_FOCUS_QUICK_ADD: &str = "focus-quick-add";
+
+const PANEL_WIDTH: f64 = 340.0;
+const PANEL_HEIGHT: f64 = 480.0;
+/// Distância do painel até a borda da área útil (acima da barra de tarefas).
+const PANEL_MARGIN: f64 = 12.0;
+
+/// Clicar no ícone da bandeja com o painel aberto tira o foco dele (que se
+/// esconde) e logo em seguida dispara o clique. Sem esta folga, o clique
+/// reabriria o painel que acabou de fechar.
+const REOPEN_GUARD: Duration = Duration::from_millis(300);
+
+#[derive(Default)]
+pub struct PanelState {
+    last_auto_hide: Mutex<Option<Instant>>,
+}
 
 fn reveal(window: &WebviewWindow) {
     let _ = window.unminimize();
@@ -15,6 +37,7 @@ fn reveal(window: &WebviewWindow) {
 }
 
 pub fn show_main(app: &AppHandle) {
+    hide_floating(app);
     if let Some(window) = app.get_webview_window(MAIN) {
         reveal(&window);
     }
@@ -39,13 +62,14 @@ pub fn toggle_main(app: &AppHandle) {
     }
 }
 
-/// Mostra ou esconde a janela flutuante. Ela é criada só na primeira vez,
-/// para não gastar memória de quem nunca usa o modo flutuante.
+/// Abre ou fecha o painel rápido. Ao abrir, a janela principal é escondida.
+/// O painel é criado só na primeira vez, para não gastar memória à toa.
 pub fn toggle_floating(app: &AppHandle) -> tauri::Result<()> {
     match app.get_webview_window(FLOATING) {
-        Some(window) if window.is_visible()? => window.hide(),
-        Some(window) => {
-            reveal(&window);
+        Some(panel) if panel.is_visible()? => panel.hide(),
+        Some(_) if hidden_just_now(app) => Ok(()),
+        Some(panel) => {
+            show_panel(app, &panel);
             Ok(())
         }
         None => {
@@ -54,8 +78,9 @@ pub fn toggle_floating(app: &AppHandle) -> tauri::Result<()> {
             // a criação roda numa tarefa assíncrona.
             let app = app.clone();
             tauri::async_runtime::spawn(async move {
-                if let Err(e) = create_floating(&app) {
-                    eprintln!("não foi possível abrir a janela flutuante: {e}");
+                match create_panel(&app) {
+                    Ok(panel) => show_panel(&app, &panel),
+                    Err(e) => eprintln!("não foi possível abrir o painel rápido: {e}"),
                 }
             });
             Ok(())
@@ -64,19 +89,62 @@ pub fn toggle_floating(app: &AppHandle) -> tauri::Result<()> {
 }
 
 pub fn hide_floating(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window(FLOATING) {
-        let _ = window.hide();
+    if let Some(panel) = app.get_webview_window(FLOATING) {
+        let _ = panel.hide();
     }
 }
 
-fn create_floating(app: &AppHandle) -> tauri::Result<WebviewWindow> {
+/// O painel perdeu o foco (clique em outro programa): recolhe, como os painéis do Windows.
+pub fn on_panel_blur(window: &Window) {
+    let _ = window.hide();
+    if let Some(state) = window.app_handle().try_state::<PanelState>() {
+        *state
+            .last_auto_hide
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
+    }
+}
+
+fn hidden_just_now(app: &AppHandle) -> bool {
+    app.try_state::<PanelState>()
+        .and_then(|s| *s.last_auto_hide.lock().unwrap_or_else(|e| e.into_inner()))
+        .is_some_and(|t| t.elapsed() < REOPEN_GUARD)
+}
+
+fn show_panel(app: &AppHandle, panel: &WebviewWindow) {
+    if let Some(main) = app.get_webview_window(MAIN) {
+        let _ = main.hide();
+    }
+    if let Err(e) = place_above_tray(panel) {
+        eprintln!("não foi possível posicionar o painel: {e}");
+    }
+    reveal(panel);
+}
+
+/// Canto inferior direito da área útil do monitor principal, ou seja, logo
+/// acima do relógio quando a barra de tarefas está embaixo.
+fn place_above_tray(panel: &WebviewWindow) -> tauri::Result<()> {
+    let Some(monitor) = panel.primary_monitor()? else {
+        return Ok(());
+    };
+    let area = monitor.work_area();
+    let size = panel.outer_size()?;
+    let margin = (PANEL_MARGIN * monitor.scale_factor()).round() as i32;
+    let x = area.position.x + area.size.width as i32 - size.width as i32 - margin;
+    let y = area.position.y + area.size.height as i32 - size.height as i32 - margin;
+    panel.set_position(PhysicalPosition::new(x, y))
+}
+
+fn create_panel(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     WebviewWindowBuilder::new(app, FLOATING, WebviewUrl::App("index.html".into()))
         .title("Task App: Hoje")
-        .inner_size(300.0, 440.0)
-        .min_inner_size(240.0, 220.0)
+        .inner_size(PANEL_WIDTH, PANEL_HEIGHT)
+        .resizable(false)
         .decorations(false)
         .always_on_top(true)
         .skip_taskbar(true)
         .shadow(true)
+        // Criado escondido: só aparece depois de posicionado
+        .visible(false)
         .build()
 }

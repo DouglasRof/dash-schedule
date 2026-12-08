@@ -38,6 +38,8 @@ pub fn run() {
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(WINDOW_STATE_FLAGS)
+                // O painel rápido é sempre posicionado perto do relógio
+                .with_denylist(&[window::FLOATING])
                 .build(),
         )
         .plugin(
@@ -59,6 +61,7 @@ pub fn run() {
             let path = app.path().app_data_dir()?.join(DB_FILE);
             let conn = db::open(&path)?;
             app.manage(Db(Mutex::new(conn)));
+            app.manage(window::PanelState::default());
 
             tray::setup(app)?;
 
@@ -73,12 +76,16 @@ pub fn run() {
             }
             Ok(())
         })
-        .on_window_event(|window, event| {
+        .on_window_event(|window, event| match event {
             // Fechar (X ou Alt+F4) só esconde: o app continua na bandeja
-            if let WindowEvent::CloseRequested { api, .. } = event {
+            WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
                 let _ = window.hide();
             }
+            WindowEvent::Focused(false) if window.label() == window::FLOATING => {
+                window::on_panel_blur(window);
+            }
+            _ => {}
         })
         .invoke_handler(tauri::generate_handler![
             commands::app_info,

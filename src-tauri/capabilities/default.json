@@ -1,12 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permiss\u00f5es das janelas principal e flutuante",
+  "description": "Permiss\u00f5es da janela principal e do painel r\u00e1pido",
   "windows": ["main", "floating"],
-  "permissions": [
-    "core:default",
-    "core:window:allow-start-dragging",
-    "opener:default",
-    "notification:default"
-  ]
+  "permissions": ["core:default", "opener:default", "notification:default"]
 }
