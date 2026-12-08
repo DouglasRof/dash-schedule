@@ -2,6 +2,7 @@
 
 pub mod checklist;
 pub mod projects;
+pub mod routines;
 pub mod tags;
 pub mod tasks;
 
@@ -14,7 +15,10 @@ use crate::error::{Error, Result};
 /// Migrações em ordem. A posição na lista (1, 2, …) é a versão do schema,
 /// guardada em `PRAGMA user_version`. Nunca edite uma migração já lançada:
 /// crie uma nova.
-const MIGRATIONS: &[&str] = &[include_str!("../../migrations/0001_init.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../../migrations/0001_init.sql"),
+    include_str!("../../migrations/0002_routines.sql"),
+];
 
 pub fn open(path: &Path) -> Result<Connection> {
     if let Some(dir) = path.parent() {

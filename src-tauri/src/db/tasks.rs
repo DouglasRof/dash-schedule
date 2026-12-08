@@ -6,8 +6,8 @@ use super::{checklist, required};
 use crate::error::{Error, Result};
 use crate::models::{ChecklistItem, Task, TaskInput};
 
-const COLUMNS: &str = "id, project_id, title, description, priority, due_date, completed_at, \
-                       created_at, updated_at";
+pub(crate) const COLUMNS: &str = "id, project_id, title, description, priority, due_date, \
+                                  completed_at, created_at, updated_at, routine_id";
 const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 
 fn from_row(row: &Row) -> rusqlite::Result<Task> {
@@ -23,6 +23,7 @@ fn from_row(row: &Row) -> rusqlite::Result<Task> {
         updated_at: row.get(8)?,
         checklist: Vec::new(),
         tag_ids: Vec::new(),
+        routine_id: row.get(9)?,
     })
 }
 
@@ -148,13 +149,22 @@ pub fn set_completed(conn: &Connection, id: i64, completed: bool) -> Result<Task
 }
 
 pub fn delete(conn: &Connection, id: i64) -> Result<()> {
-    if conn.execute("DELETE FROM tasks WHERE id = ?1", [id])? == 0 {
+    let tx = conn.unchecked_transaction()?;
+    // Excluir a tarefa de um dia da rotina: lembra para não recriar nesse dia
+    tx.execute(
+        "INSERT OR IGNORE INTO routine_skips (routine_id, date)
+         SELECT routine_id, due_date FROM tasks
+         WHERE id = ?1 AND routine_id IS NOT NULL AND due_date IS NOT NULL",
+        [id],
+    )?;
+    if tx.execute("DELETE FROM tasks WHERE id = ?1", [id])? == 0 {
         return Err(Error::NotFound);
     }
+    tx.commit()?;
     Ok(())
 }
 
-fn set_tags(conn: &Connection, task_id: i64, tag_ids: &[i64]) -> Result<()> {
+pub(crate) fn set_tags(conn: &Connection, task_id: i64, tag_ids: &[i64]) -> Result<()> {
     conn.execute("DELETE FROM task_tags WHERE task_id = ?1", [task_id])?;
     let mut stmt =
         conn.prepare("INSERT OR IGNORE INTO task_tags (task_id, tag_id) VALUES (?1, ?2)")?;
@@ -189,7 +199,7 @@ fn validate(input: &TaskInput) -> Result<TaskInput> {
 }
 
 /// Valida `YYYY-MM-DD` (formato e faixas de mês/dia).
-fn is_iso_date(s: &str) -> bool {
+pub(crate) fn is_iso_date(s: &str) -> bool {
     let parts: Vec<&str> = s.split('-').collect();
     let [y, m, d] = parts.as_slice() else {
         return false;

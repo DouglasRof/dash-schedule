@@ -4,6 +4,7 @@
 mod app;
 mod checklist;
 mod projects;
+mod routines;
 mod tags;
 mod tasks;
 mod window;
@@ -11,6 +12,7 @@ mod window;
 pub use app::*;
 pub use checklist::*;
 pub use projects::*;
+pub use routines::*;
 pub use tags::*;
 pub use tasks::*;
 pub use window::*;
