@@ -13,7 +13,7 @@ pub fn setup(app: &App) -> tauri::Result<()> {
 
     let open = MenuItem::with_id(app, "open", "Abrir Task App", true, None::<&str>)?;
     let new_task = MenuItem::with_id(app, "new_task", "Nova tarefa", true, Some("Ctrl+Alt+Y"))?;
-    let floating = MenuItem::with_id(app, "floating", "Painel rápido", true, None::<&str>)?;
+    let floating = MenuItem::with_id(app, "floating", "Modo flutuante", true, None::<&str>)?;
     let autostart = CheckMenuItem::with_id(
         app,
         "autostart",
@@ -57,8 +57,7 @@ pub fn setup(app: &App) -> tauri::Result<()> {
                 ..
             } = event
             {
-                // Clique esquerdo abre/fecha o painel rápido, como os painéis do Windows
-                let _ = window::toggle_floating(tray.app_handle());
+                window::show_main(tray.app_handle());
             }
         });
     if let Some(icon) = app.default_window_icon() {

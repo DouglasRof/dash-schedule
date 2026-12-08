@@ -38,7 +38,7 @@ pub fn run() {
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(WINDOW_STATE_FLAGS)
-                // O painel rápido é sempre posicionado perto do relógio
+                // A janela flutuante é sempre posicionada na borda direita
                 .with_denylist(&[window::FLOATING])
                 .build(),
         )
@@ -61,7 +61,7 @@ pub fn run() {
             let path = app.path().app_data_dir()?.join(DB_FILE);
             let conn = db::open(&path)?;
             app.manage(Db(Mutex::new(conn)));
-            app.manage(window::PanelState::default());
+            app.manage(window::FloatingState::default());
 
             tray::setup(app)?;
 
@@ -83,7 +83,7 @@ pub fn run() {
                 let _ = window.hide();
             }
             WindowEvent::Focused(false) if window.label() == window::FLOATING => {
-                window::on_panel_blur(window);
+                window::on_floating_blur(window);
             }
             _ => {}
         })
@@ -107,6 +107,7 @@ pub fn run() {
             commands::show_main_window,
             commands::toggle_floating_window,
             commands::hide_floating_window,
+            commands::set_floating_expanded,
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Task App");

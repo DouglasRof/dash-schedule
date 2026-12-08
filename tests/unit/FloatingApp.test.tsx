@@ -3,9 +3,10 @@ import userEvent from "@testing-library/user-event";
 import FloatingApp from "@/app/FloatingApp";
 
 describe("FloatingApp", () => {
-  it("adiciona tarefas para hoje e mostra o progresso do dia", async () => {
+  it("começa como ilha e expande no painel ao clicar", async () => {
     const user = userEvent.setup();
     render(<FloatingApp />);
+    await user.click(screen.getByRole("button", { name: "Abrir tarefas de hoje" }));
     expect(await screen.findByText("Nada para hoje 🎉")).toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Nova tarefa"), "Beber água{Enter}");
@@ -20,5 +21,10 @@ describe("FloatingApp", () => {
       "aria-valuenow",
       "50",
     );
+
+    // Esc recolhe de volta para a ilha, com 1 pendente no indicador
+    await user.keyboard("{Escape}");
+    const island = screen.getByRole("button", { name: "Abrir tarefas de hoje" });
+    expect(within(island).getByText("1")).toBeInTheDocument();
   });
 });

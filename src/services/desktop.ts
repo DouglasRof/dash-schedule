@@ -23,3 +23,25 @@ export function onFocusQuickAdd(handler: () => void): () => void {
   const unlisten = listen("focus-quick-add", handler);
   return () => void unlisten.then((fn) => fn());
 }
+
+// ---- Modo flutuante: ilha ⇄ painel ----
+
+type ExpandedListener = (expanded: boolean) => void;
+const browserListeners = new Set<ExpandedListener>();
+
+/** Expande a ilha no painel ou recolhe. O Rust redimensiona a janela e avisa via evento. */
+export function setFloatingExpanded(expanded: boolean): Promise<void> {
+  if (isTauri()) return invoke("set_floating_expanded", { expanded });
+  // No navegador não há janela para redimensionar: só troca a tela
+  browserListeners.forEach((fn) => fn(expanded));
+  return Promise.resolve();
+}
+
+export function onFloatingExpanded(handler: ExpandedListener): () => void {
+  if (!isTauri()) {
+    browserListeners.add(handler);
+    return () => browserListeners.delete(handler);
+  }
+  const unlisten = listen<boolean>("floating-expanded", (e) => handler(e.payload));
+  return () => void unlisten.then((fn) => fn());
+}

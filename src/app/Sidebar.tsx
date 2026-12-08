@@ -53,11 +53,11 @@ export function Sidebar({ today }: { today: string }) {
         <button
           type="button"
           onClick={() => void toggleFloatingWindow()}
-          title="Painel compacto perto do relógio com as tarefas de hoje"
+          title="Esconde a janela e deixa uma ilha pequena na borda da tela"
           className="mt-auto flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-neutral-500 hover:bg-neutral-200/40 dark:hover:bg-neutral-800/50"
         >
           <PictureInPicture2 className="size-4" />
-          Painel rápido
+          Modo flutuante
         </button>
       )}
     </nav>

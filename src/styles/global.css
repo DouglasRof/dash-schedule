@@ -13,4 +13,10 @@
   body {
     @apply bg-white text-neutral-900 antialiased select-none dark:bg-neutral-900 dark:text-neutral-100;
   }
+
+  html.floating,
+  html.floating body {
+    background: transparent;
+    overflow: hidden;
+  }
 }

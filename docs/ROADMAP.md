@@ -33,19 +33,19 @@
 
 ## Fase 2: Integração com o Windows ✅
 
-- [x] Ícone na bandeja: clique esquerdo abre o painel rápido; menu com Abrir, Nova tarefa,
-      Painel rápido, Iniciar com o Windows, Sair
+- [x] Ícone na bandeja: clique esquerdo abre o app; menu com Abrir, Nova tarefa, Modo flutuante,
+      Iniciar com o Windows, Sair
 - [x] Segundo plano: fechar a janela (X ou Alt+F4) esconde na bandeja; só "Sair" encerra
-- [x] Painel rápido: abre no canto da barra de tarefas (perto do relógio) deslizando para cima,
-      com as tarefas e o progresso do dia; esconde a janela principal ao abrir; ao clicar fora,
-      minimiza para o botão da barra de tarefas; criado só no primeiro uso
+- [x] Modo flutuante: a janela some e fica uma ilha preta pequena na borda direita da tela;
+      clicar na ilha expande o painel com as tarefas e o progresso do dia; clicar fora ou `Esc`
+      recolhe; sem botão na barra de tarefas (só o modo janela normal tem)
 - [x] Atalho global `Ctrl+Alt+Y`: abre o app pronto para adicionar tarefa (ou esconde, se já em foco)
 - [x] Início automático com o Windows (abre direto na bandeja)
 - [x] Instância única: abrir o app de novo só mostra a janela existente
 - [x] Lembra posição e tamanho das janelas
 - [x] Notificação diária (a partir das 8h) com as tarefas de hoje e atrasadas
 - [x] Janelas sincronizadas: o que muda numa aparece na outra
-- [ ] Opacidade ajustável do painel rápido (adiada para a Fase 5)
+- [ ] Opacidade ajustável e posição arrastável da ilha (adiadas para a Fase 5)
 
 ## Pós-1.0 (backlog)
 
