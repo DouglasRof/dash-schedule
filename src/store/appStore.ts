@@ -1,0 +1,206 @@
+import { createStore, useStore } from "zustand";
+import { defaultBackend, type Backend } from "@/services/backend";
+import { emptyFilters, type TaskFilters, type View } from "@/features/tasks/selectors";
+import type {
+  ChecklistItemPatch,
+  Project,
+  ProjectInput,
+  Tag,
+  TagInput,
+  Task,
+  TaskInput,
+} from "@/types";
+
+export interface AppState {
+  projects: Project[];
+  tags: Tag[];
+  tasks: Task[];
+  loaded: boolean;
+  error: string | null;
+
+  view: View;
+  filters: TaskFilters;
+  selectedTaskId: number | null;
+
+  load(): Promise<void>;
+  setView(view: View): void;
+  setFilters(filters: Partial<TaskFilters>): void;
+  selectTask(id: number | null): void;
+  clearError(): void;
+
+  createTask(input: TaskInput): Promise<Task | undefined>;
+  /** Altera só os campos informados; o resto é mantido. */
+  updateTask(id: number, changes: Partial<TaskInput>): Promise<void>;
+  toggleTask(id: number): Promise<void>;
+  deleteTask(id: number): Promise<void>;
+
+  addChecklistItem(taskId: number, title: string): Promise<void>;
+  updateChecklistItem(taskId: number, itemId: number, patch: ChecklistItemPatch): Promise<void>;
+  deleteChecklistItem(taskId: number, itemId: number): Promise<void>;
+
+  createProject(input: ProjectInput): Promise<Project | undefined>;
+  updateProject(id: number, input: ProjectInput): Promise<void>;
+  deleteProject(id: number): Promise<void>;
+
+  createTag(input: TagInput): Promise<Tag | undefined>;
+  deleteTag(id: number): Promise<void>;
+}
+
+const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+export function toTaskInput(task: Task): TaskInput {
+  return {
+    title: task.title,
+    description: task.description,
+    priority: task.priority,
+    dueDate: task.dueDate,
+    projectId: task.projectId,
+    tagIds: task.tagIds,
+  };
+}
+
+export function createAppStore(backend: Backend) {
+  const store = createStore<AppState>()((set, get) => {
+    /** Executa uma operação; em caso de erro, guarda a mensagem para a UI mostrar. */
+    async function run<T>(op: () => Promise<T>): Promise<T | undefined> {
+      try {
+        return await op();
+      } catch (e) {
+        set({ error: message(e) });
+        return undefined;
+      }
+    }
+
+    const replaceTask = (task: Task) =>
+      set((s) => ({ tasks: s.tasks.map((t) => (t.id === task.id ? task : t)) }));
+
+    const mapChecklist = (taskId: number, fn: (items: Task["checklist"]) => Task["checklist"]) =>
+      set((s) => ({
+        tasks: s.tasks.map((t) => (t.id === taskId ? { ...t, checklist: fn(t.checklist) } : t)),
+      }));
+
+    return {
+      projects: [],
+      tags: [],
+      tasks: [],
+      loaded: false,
+      error: null,
+      view: { kind: "today" },
+      filters: emptyFilters,
+      selectedTaskId: null,
+
+      load: () =>
+        run(async () => {
+          const [projects, tags, tasks] = await Promise.all([
+            backend.listProjects(),
+            backend.listTags(),
+            backend.listTasks(),
+          ]);
+          set({ projects, tags, tasks, loaded: true });
+        }),
+
+      setView: (view) => set({ view, selectedTaskId: null }),
+      setFilters: (filters) => set((s) => ({ filters: { ...s.filters, ...filters } })),
+      selectTask: (selectedTaskId) => set({ selectedTaskId }),
+      clearError: () => set({ error: null }),
+
+      createTask: (input) =>
+        run(async () => {
+          const task = await backend.createTask(input);
+          set((s) => ({ tasks: [...s.tasks, task] }));
+          return task;
+        }),
+
+      updateTask: (id, changes) =>
+        run(async () => {
+          const current = get().tasks.find((t) => t.id === id);
+          if (!current) return;
+          replaceTask(await backend.updateTask(id, { ...toTaskInput(current), ...changes }));
+        }),
+
+      toggleTask: (id) =>
+        run(async () => {
+          const current = get().tasks.find((t) => t.id === id);
+          if (!current) return;
+          replaceTask(await backend.setTaskCompleted(id, current.completedAt === null));
+        }),
+
+      deleteTask: (id) =>
+        run(async () => {
+          await backend.deleteTask(id);
+          set((s) => ({
+            tasks: s.tasks.filter((t) => t.id !== id),
+            selectedTaskId: s.selectedTaskId === id ? null : s.selectedTaskId,
+          }));
+        }),
+
+      addChecklistItem: (taskId, title) =>
+        run(async () => {
+          const item = await backend.addChecklistItem(taskId, title);
+          mapChecklist(taskId, (items) => [...items, item]);
+        }),
+
+      updateChecklistItem: (taskId, itemId, patch) =>
+        run(async () => {
+          const item = await backend.updateChecklistItem(itemId, patch);
+          mapChecklist(taskId, (items) => items.map((i) => (i.id === itemId ? item : i)));
+        }),
+
+      deleteChecklistItem: (taskId, itemId) =>
+        run(async () => {
+          await backend.deleteChecklistItem(itemId);
+          mapChecklist(taskId, (items) => items.filter((i) => i.id !== itemId));
+        }),
+
+      createProject: (input) =>
+        run(async () => {
+          const project = await backend.createProject(input);
+          set((s) => ({ projects: [...s.projects, project] }));
+          return project;
+        }),
+
+      updateProject: (id, input) =>
+        run(async () => {
+          const project = await backend.updateProject(id, input);
+          set((s) => ({ projects: s.projects.map((p) => (p.id === id ? project : p)) }));
+        }),
+
+      deleteProject: (id) =>
+        run(async () => {
+          await backend.deleteProject(id);
+          set((s) => ({
+            projects: s.projects.filter((p) => p.id !== id),
+            tasks: s.tasks.map((t) => (t.projectId === id ? { ...t, projectId: null } : t)),
+            view: s.view.kind === "project" && s.view.projectId === id ? { kind: "today" } : s.view,
+          }));
+        }),
+
+      createTag: (input) =>
+        run(async () => {
+          const tag = await backend.createTag(input);
+          set((s) => ({ tags: [...s.tags, tag] }));
+          return tag;
+        }),
+
+      deleteTag: (id) =>
+        run(async () => {
+          await backend.deleteTag(id);
+          set((s) => ({
+            tags: s.tags.filter((t) => t.id !== id),
+            tasks: s.tasks.map((t) => ({ ...t, tagIds: t.tagIds.filter((tag) => tag !== id) })),
+            filters: s.filters.tagId === id ? { ...s.filters, tagId: null } : s.filters,
+          }));
+        }),
+    };
+  });
+
+  // Outra janela alterou os dados: recarrega
+  backend.subscribe(() => void store.getState().load());
+  return store;
+}
+
+export const appStore = createAppStore(defaultBackend());
+
+export function useAppStore<T>(selector: (state: AppState) => T): T {
+  return useStore(appStore, selector);
+}

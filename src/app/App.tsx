@@ -1,19 +1,104 @@
-import { useEffect, useState } from "react";
-import { getAppInfo, type AppInfo } from "@/services/app";
+import { useEffect, useRef } from "react";
+import { ErrorToast } from "./ErrorToast";
+import { Sidebar } from "./Sidebar";
+import { FilterBar } from "@/features/tasks/FilterBar";
+import { QuickAdd } from "@/features/tasks/QuickAdd";
+import { TaskDetail } from "@/features/tasks/TaskDetail";
+import { TaskList } from "@/features/tasks/TaskList";
+import { countOpen, type View } from "@/features/tasks/selectors";
+import { useDailyReminder } from "@/hooks/useDailyReminder";
+import { useToday } from "@/hooks/useToday";
+import { onFocusQuickAdd } from "@/services/desktop";
+import { useAppStore } from "@/store/appStore";
+import type { Project } from "@/types";
+import { parseISODate } from "@/utils/date";
+
+const fullDate = new Intl.DateTimeFormat("pt-BR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+
+function viewTitle(view: View, projects: Project[]): string {
+  switch (view.kind) {
+    case "today":
+      return "Hoje";
+    case "upcoming":
+      return "Próximas";
+    case "all":
+      return "Todas as tarefas";
+    case "completed":
+      return "Concluídas";
+    case "project":
+      return projects.find((p) => p.id === view.projectId)?.name ?? "Projeto";
+  }
+}
 
 export default function App() {
-  const [info, setInfo] = useState<AppInfo | null>(null);
+  const today = useToday();
+  const load = useAppStore((s) => s.load);
+  const loaded = useAppStore((s) => s.loaded);
+  const view = useAppStore((s) => s.view);
+  const projects = useAppStore((s) => s.projects);
+  const tasks = useAppStore((s) => s.tasks);
+  const selectedTask = useAppStore((s) => s.tasks.find((t) => t.id === s.selectedTaskId));
+  const selectTask = useAppStore((s) => s.selectTask);
+  const quickAddRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    getAppInfo()
-      .then(setInfo)
-      .catch(() => setInfo(null)); // fora do Tauri (ex.: navegador/testes)
-  }, []);
+    void load();
+  }, [load]);
+
+  useDailyReminder(tasks, today, loaded);
+
+  // Bandeja ou Ctrl+Alt+Y: janela aberta com o cursor no campo de nova tarefa
+  useEffect(() => onFocusQuickAdd(() => quickAddRef.current?.focus()), []);
+
+  // Atalhos: Ctrl+N foca a adição rápida; Esc fecha o painel de detalhes
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        quickAddRef.current?.focus();
+      } else if (e.key === "Escape") {
+        selectTask(null);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectTask]);
+
+  const open = countOpen(tasks, view, today);
 
   return (
-    <main className="flex h-screen flex-col items-center justify-center gap-2">
-      <h1 className="text-2xl font-semibold tracking-tight">Task App</h1>
-      <p className="text-sm text-neutral-500">{info ? `v${info.version}` : "Fase 0: fundação"}</p>
-    </main>
+    <div className="flex h-screen">
+      <Sidebar today={today} />
+
+      <main className="flex min-w-0 flex-1 flex-col">
+        <header className="px-8 pt-8 pb-4">
+          <h2 className="text-2xl font-semibold tracking-tight">{viewTitle(view, projects)}</h2>
+          <p className="mt-1 text-sm text-neutral-500 first-letter:uppercase">
+            {view.kind === "today" && `${fullDate.format(parseISODate(today))} · `}
+            {view.kind === "completed"
+              ? "Histórico"
+              : open === 1
+                ? "1 tarefa aberta"
+                : `${open} tarefas abertas`}
+          </p>
+        </header>
+
+        <div className="flex flex-col gap-3 px-8 pb-3">
+          <QuickAdd ref={quickAddRef} today={today} />
+          <FilterBar />
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-6 pb-8">
+          {loaded && <TaskList today={today} />}
+        </div>
+      </main>
+
+      {selectedTask && <TaskDetail key={selectedTask.id} task={selectedTask} />}
+      <ErrorToast />
+    </div>
   );
 }
