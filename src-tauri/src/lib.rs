@@ -2,25 +2,83 @@ mod commands;
 mod db;
 mod error;
 mod models;
+mod tray;
+mod window;
 
 use std::sync::Mutex;
 
-use tauri::Manager;
+use tauri::{Manager, WindowEvent};
+use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
+use tauri_plugin_window_state::StateFlags;
 
 use commands::Db;
 
 const DB_FILE: &str = "tasks.db";
 
+/// Argumento usado pelo início automático: abre direto na bandeja.
+const ARG_MINIMIZED: &str = "--minimized";
+
+/// O que é lembrado das janelas entre execuções (a visibilidade não).
+pub(crate) const WINDOW_STATE_FLAGS: StateFlags = StateFlags::SIZE
+    .union(StateFlags::POSITION)
+    .union(StateFlags::MAXIMIZED);
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Ctrl+Alt+Y: abre o app para adicionar tarefa (ou esconde, se já estiver em foco)
+    let shortcut = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyY);
+
     tauri::Builder::default()
+        // Precisa ser o primeiro plugin: abrir o app de novo só mostra a janela existente
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            window::show_main(app);
+        }))
         .plugin(tauri_plugin_opener::init())
-        .setup(|app| {
+        .plugin(tauri_plugin_notification::init())
+        .plugin(
+            tauri_plugin_window_state::Builder::new()
+                .with_state_flags(WINDOW_STATE_FLAGS)
+                .build(),
+        )
+        .plugin(
+            tauri_plugin_autostart::Builder::new()
+                .args([ARG_MINIMIZED])
+                .build(),
+        )
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(move |app, pressed, event| {
+                    if pressed == &shortcut && event.state() == ShortcutState::Pressed {
+                        window::toggle_main(app);
+                    }
+                })
+                .build(),
+        )
+        .setup(move |app| {
             // Windows: %APPDATA%\com.taskapp.desktop\tasks.db
             let path = app.path().app_data_dir()?.join(DB_FILE);
             let conn = db::open(&path)?;
             app.manage(Db(Mutex::new(conn)));
+
+            tray::setup(app)?;
+
+            // Se outro programa já usa o atalho, o app abre normalmente sem ele
+            if let Err(e) = app.global_shortcut().register(shortcut) {
+                eprintln!("atalho global Ctrl+Alt+Y indisponível: {e}");
+            }
+
+            let minimized = std::env::args().any(|a| a == ARG_MINIMIZED);
+            if !minimized {
+                window::show_main(app.handle());
+            }
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            // Fechar (X ou Alt+F4) só esconde: o app continua na bandeja
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+            }
         })
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
@@ -39,6 +97,9 @@ pub fn run() {
             commands::add_checklist_item,
             commands::update_checklist_item,
             commands::delete_checklist_item,
+            commands::show_main_window,
+            commands::toggle_floating_window,
+            commands::hide_floating_window,
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Task App");

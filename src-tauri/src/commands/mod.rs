@@ -6,12 +6,14 @@ mod checklist;
 mod projects;
 mod tags;
 mod tasks;
+mod window;
 
 pub use app::*;
 pub use checklist::*;
 pub use projects::*;
 pub use tags::*;
 pub use tasks::*;
+pub use window::*;
 
 use std::sync::{Mutex, MutexGuard};
 
