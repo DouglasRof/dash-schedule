@@ -40,6 +40,10 @@ pub fn show_main(app: &AppHandle) {
     hide_floating(app);
     if let Some(window) = app.get_webview_window(MAIN) {
         reveal(&window);
+        // A janela principal nasce escondida (para o app poder iniciar na bandeja)
+        // e, nesse caso, o Windows pode não criar o botão na barra de tarefas.
+        // Garantimos o botão depois que ela aparece, para dar para minimizar e voltar.
+        let _ = window.set_skip_taskbar(false);
     }
 }
 
