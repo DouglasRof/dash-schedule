@@ -14,9 +14,9 @@
       {
         "label": "main",
         "title": "Task App",
-        "width": 420,
-        "height": 640,
-        "minWidth": 360,
+        "width": 980,
+        "height": 660,
+        "minWidth": 760,
         "minHeight": 480,
         "center": true
       }

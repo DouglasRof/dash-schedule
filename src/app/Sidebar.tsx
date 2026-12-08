@@ -1,0 +1,101 @@
+import { useState } from "react";
+import { CalendarDays, CheckCircle2, Hash, Inbox, Sun, Trash2 } from "lucide-react";
+import { ProjectNav } from "@/features/projects/ProjectNav";
+import { countOpen, type View } from "@/features/tasks/selectors";
+import { useAppStore } from "@/store/appStore";
+import { NavItem } from "./NavItem";
+
+const views: { view: View; label: string; icon: typeof Sun }[] = [
+  { view: { kind: "today" }, label: "Hoje", icon: Sun },
+  { view: { kind: "upcoming" }, label: "Próximas", icon: CalendarDays },
+  { view: { kind: "all" }, label: "Todas", icon: Inbox },
+  { view: { kind: "completed" }, label: "Concluídas", icon: CheckCircle2 },
+];
+
+export function Sidebar({ today }: { today: string }) {
+  const tasks = useAppStore((s) => s.tasks);
+  const current = useAppStore((s) => s.view);
+  const setView = useAppStore((s) => s.setView);
+
+  return (
+    <nav
+      aria-label="Navegação"
+      className="flex w-56 shrink-0 flex-col gap-5 overflow-y-auto bg-neutral-50 px-2 py-4 dark:bg-neutral-950"
+    >
+      <h1 className="px-2 text-sm font-semibold tracking-tight">Task App</h1>
+
+      <ul className="flex flex-col gap-0.5">
+        {views.map(({ view, label, icon: Icon }) => (
+          <NavItem
+            key={view.kind}
+            label={label}
+            icon={<Icon className="size-4" />}
+            active={current.kind === view.kind}
+            count={view.kind === "completed" ? undefined : countOpen(tasks, view, today)}
+            onClick={() => setView(view)}
+          />
+        ))}
+      </ul>
+
+      <ProjectNav today={today} />
+      <TagNav />
+    </nav>
+  );
+}
+
+function TagNav() {
+  const tags = useAppStore((s) => s.tags);
+  const tagId = useAppStore((s) => s.filters.tagId);
+  const setFilters = useAppStore((s) => s.setFilters);
+  const deleteTag = useAppStore((s) => s.deleteTag);
+  const [confirming, setConfirming] = useState<number | null>(null);
+
+  if (tags.length === 0) return null;
+
+  return (
+    <section>
+      <div className="mb-1 px-2 text-xs font-medium text-neutral-400">Tags</div>
+      <ul className="flex flex-col gap-0.5">
+        {tags.map((tag) =>
+          confirming === tag.id ? (
+            <li
+              key={tag.id}
+              className="flex items-center justify-between rounded-md bg-red-50 px-2 py-1.5 text-xs dark:bg-red-950/40"
+            >
+              <span className="truncate">Excluir #{tag.name}?</span>
+              <span className="flex gap-2">
+                <button
+                  type="button"
+                  className="font-medium text-red-500"
+                  onClick={() => void deleteTag(tag.id)}
+                >
+                  Sim
+                </button>
+                <button type="button" onClick={() => setConfirming(null)}>
+                  Não
+                </button>
+              </span>
+            </li>
+          ) : (
+            <NavItem
+              key={tag.id}
+              label={tag.name}
+              icon={<Hash className="size-3.5" style={{ color: tag.color }} />}
+              active={tagId === tag.id}
+              onClick={() => setFilters({ tagId: tagId === tag.id ? null : tag.id })}
+              actions={
+                <button
+                  type="button"
+                  aria-label={`Excluir tag ${tag.name}`}
+                  onClick={() => setConfirming(tag.id)}
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              }
+            />
+          ),
+        )}
+      </ul>
+    </section>
+  );
+}

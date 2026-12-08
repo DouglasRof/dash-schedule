@@ -1,0 +1,48 @@
+import { isTauri } from "@tauri-apps/api/core";
+import type {
+  AppInfo,
+  ChecklistItem,
+  ChecklistItemPatch,
+  Project,
+  ProjectInput,
+  Tag,
+  TagInput,
+  Task,
+  TaskInput,
+} from "@/types";
+import { createMemoryBackend } from "./memoryBackend";
+import { tauriBackend } from "./tauriBackend";
+
+/** Operações de dados do app. No desktop, cada método vira um comando Rust. */
+export interface Backend {
+  appInfo(): Promise<AppInfo>;
+
+  listProjects(): Promise<Project[]>;
+  createProject(input: ProjectInput): Promise<Project>;
+  updateProject(id: number, input: ProjectInput): Promise<Project>;
+  deleteProject(id: number): Promise<void>;
+
+  listTags(): Promise<Tag[]>;
+  createTag(input: TagInput): Promise<Tag>;
+  deleteTag(id: number): Promise<void>;
+
+  listTasks(): Promise<Task[]>;
+  createTask(input: TaskInput): Promise<Task>;
+  updateTask(id: number, input: TaskInput): Promise<Task>;
+  setTaskCompleted(id: number, completed: boolean): Promise<Task>;
+  deleteTask(id: number): Promise<void>;
+
+  addChecklistItem(taskId: number, title: string): Promise<ChecklistItem>;
+  updateChecklistItem(id: number, patch: ChecklistItemPatch): Promise<ChecklistItem>;
+  deleteChecklistItem(id: number): Promise<void>;
+}
+
+/**
+ * Dentro do app desktop usa o SQLite (Rust). No navegador (`npm run dev`) e nos
+ * testes usa um backend em memória, para dar para desenvolver a UI sem o Tauri.
+ */
+export function defaultBackend(): Backend {
+  if (isTauri()) return tauriBackend;
+  const seed = import.meta.env.DEV && import.meta.env.MODE !== "test";
+  return createMemoryBackend({ seed });
+}
