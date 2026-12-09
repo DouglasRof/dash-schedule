@@ -49,6 +49,8 @@ export interface Task {
   updatedAt: string;
   checklist: ChecklistItem[];
   tagIds: number[];
+  /** Rotina que gerou esta tarefa (uma por dia), se houver */
+  routineId: number | null;
 }
 
 export interface TaskInput {
@@ -69,4 +71,26 @@ export interface Tag {
 export interface TagInput {
   name: string;
   color?: string;
+}
+
+export interface Routine {
+  id: number;
+  title: string;
+  description: string;
+  priority: Priority;
+  projectId: number | null;
+  /** Bits dos dias da semana: 1 = segunda, 2 = terça … 64 = domingo */
+  weekdays: number;
+  active: boolean;
+  createdAt: string;
+  tagIds: number[];
+}
+
+export interface RoutineInput {
+  title: string;
+  description?: string;
+  priority?: Priority;
+  projectId?: number | null;
+  weekdays: number;
+  tagIds?: number[];
 }

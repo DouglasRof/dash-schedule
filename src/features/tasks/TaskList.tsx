@@ -9,6 +9,9 @@ const emptyMessages: Record<View["kind"], string> = {
   all: "Nenhuma tarefa aberta.",
   completed: "Nenhuma tarefa concluída ainda.",
   project: "Este projeto ainda não tem tarefas.",
+  routines: "",
+  stats: "",
+  io: "",
 };
 
 export function TaskList({ today }: { today: string }) {

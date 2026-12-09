@@ -3,7 +3,7 @@
 Gerenciador de tarefas diárias para desktop (Windows). Ele fica na bandeja do sistema, tem um modo
 flutuante e mostra o seu progresso, tudo com um design minimalista.
 
-> Status: **Fase 2 (integração com o Windows)**. Veja o [roadmap](docs/ROADMAP.md).
+> Status: **Fase 4 (importar e exportar)**. Veja o [roadmap](docs/ROADMAP.md).
 
 ## Stack
 
@@ -20,7 +20,17 @@ flutuante e mostra o seu progresso, tudo com um design minimalista.
   clique com o botão direito no ícone e escolha **Sair**.
 - **`Ctrl+Alt+Y`** (de qualquer lugar): abre o app com o cursor em "nova tarefa".
 - **`Ctrl+N`**: nova tarefa · **`Esc`**: fecha o painel de detalhes.
-- **Janela flutuante**: botão no rodapé da barra lateral ou no menu da bandeja.
+- **Modo flutuante**: botão no rodapé da barra lateral (ou no menu da bandeja). A janela some e
+  fica uma ilha pequena colada na borda direita da tela; clique nela para ver as tarefas de
+  hoje. Clicar fora, `Esc` ou X recolhe. Para voltar à janela normal, use o botão ⤢ do painel.
+
+- **Rotinas**: tarefas que se repetem nos dias escolhidos (ex.: "Ler e-mails" nos dias úteis).
+  A tarefa do dia aparece em Hoje automaticamente.
+- **Estatísticas**: seu ritmo nos últimos dias, sequência, rotinas e projetos.
+
+- **Importar e exportar**: traga tarefas de planilhas (CSV), listas em Markdown/texto ou de um
+  backup (JSON). Colar várias linhas no campo de nova tarefa também importa. Exporte um backup
+  completo ou uma planilha para o Excel.
 
 ## Pré-requisitos
 

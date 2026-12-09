@@ -13,7 +13,7 @@ pub fn setup(app: &App) -> tauri::Result<()> {
 
     let open = MenuItem::with_id(app, "open", "Abrir Task App", true, None::<&str>)?;
     let new_task = MenuItem::with_id(app, "new_task", "Nova tarefa", true, Some("Ctrl+Alt+Y"))?;
-    let floating = MenuItem::with_id(app, "floating", "Janela flutuante", true, None::<&str>)?;
+    let floating = MenuItem::with_id(app, "floating", "Modo flutuante", true, None::<&str>)?;
     let autostart = CheckMenuItem::with_id(
         app,
         "autostart",

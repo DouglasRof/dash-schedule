@@ -1,6 +1,7 @@
 import {
   checklistProgress,
   countOpen,
+  isOverdue,
   emptyFilters,
   matchesFilters,
   selectTasks,
@@ -26,6 +27,7 @@ function task(overrides: Partial<Task> = {}): Task {
     updatedAt: "2026-12-01T10:00:00.000Z",
     checklist: [],
     tagIds: [],
+    routineId: null,
     ...overrides,
   };
 }
@@ -119,5 +121,19 @@ describe("todayProgress", () => {
   it("conta concluídas hoje sobre o total do dia", () => {
     // atrasada, hoje, hoje alta (abertas) + feita hoje
     expect(todayProgress(all, today)).toEqual({ done: 1, total: 4 });
+  });
+});
+
+describe("rotinas perdidas", () => {
+  const missed = task({ title: "água ontem", dueDate: "2026-12-07", routineId: 9 });
+  const routineToday = task({ title: "água hoje", dueDate: today, routineId: 9 });
+
+  it("não aparecem nas listas nem contam como atrasadas", () => {
+    const list = [missed, routineToday];
+    expect(selectTasks(list, { kind: "today" }, emptyFilters, today).map((t) => t.title)).toEqual([
+      "água hoje",
+    ]);
+    expect(selectTasks(list, { kind: "all" }, emptyFilters, today)).toHaveLength(1);
+    expect(isOverdue(missed, today)).toBe(false);
   });
 });

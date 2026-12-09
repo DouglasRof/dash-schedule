@@ -1,4 +1,5 @@
-import type { Priority, Project, Tag, Task, TaskInput } from "@/types";
+import type { Priority, Project, Routine, RoutineInput, Tag, Task, TaskInput } from "@/types";
+import { fallsOn } from "@/features/routines/weekdays";
 import { addDays, todayISO } from "@/utils/date";
 import type { Backend } from "./backend";
 
@@ -10,6 +11,9 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
   let projects: Project[] = [];
   let tags: Tag[] = [];
   let tasks: Task[] = [];
+  let routines: Routine[] = [];
+  /** "rotina:data" dos dias em que a tarefa da rotina foi excluída */
+  const skips = new Set<string>();
   let nextId = 1;
 
   const now = () => new Date().toISOString();
@@ -43,6 +47,63 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
     task.updatedAt = now();
   };
 
+  const validateRoutine = (input: RoutineInput) => {
+    if (!input.weekdays || input.weekdays > 127) {
+      throw new Error("escolha pelo menos um dia da semana");
+    }
+    return {
+      title: required(input.title, "título da rotina"),
+      description: (input.description ?? "").trim(),
+      priority: (input.priority ?? 0) as Priority,
+      projectId: input.projectId ?? null,
+      weekdays: input.weekdays,
+      tagIds: [...new Set(input.tagIds ?? [])].sort((a, b) => a - b),
+    };
+  };
+
+  const pendingOf = (routineId: number, from?: string) =>
+    tasks.filter(
+      (t) =>
+        t.routineId === routineId &&
+        t.completedAt === null &&
+        (from === undefined || (t.dueDate !== null && t.dueDate >= from)),
+    );
+
+  const removeTasks = (doomed: Task[]) => {
+    const ids = new Set(doomed.map((t) => t.id));
+    tasks = tasks.filter((t) => !ids.has(t.id));
+  };
+
+  const materialize = (today: string) => {
+    let created = 0;
+    for (const r of routines) {
+      if (!r.active || !fallsOn(r.weekdays, today) || skips.has(`${r.id}:${today}`)) continue;
+      if (tasks.some((t) => t.routineId === r.id && t.dueDate === today)) continue;
+      tasks.push({
+        id: nextId++,
+        projectId: r.projectId,
+        title: r.title,
+        description: r.description,
+        priority: r.priority,
+        dueDate: today,
+        completedAt: null,
+        createdAt: now(),
+        updatedAt: now(),
+        checklist: [],
+        tagIds: [...r.tagIds],
+        routineId: r.id,
+      });
+      created++;
+    }
+    return created;
+  };
+
+  const findRoutine = (id: number) => {
+    const routine = routines.find((r) => r.id === id);
+    if (!routine) throw new Error("registro não encontrado");
+    return routine;
+  };
+
   const backend: Backend = {
     appInfo: async () => ({ name: "Task App", version: "dev" }),
 
@@ -74,6 +135,7 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
     deleteProject: async (id) => {
       projects = projects.filter((p) => p.id !== id);
       for (const task of tasks) if (task.projectId === id) task.projectId = null;
+      for (const r of routines) if (r.projectId === id) r.projectId = null;
     },
 
     listTags: async () => clone([...tags].sort((a, b) => a.name.localeCompare(b.name))),
@@ -89,6 +151,7 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
     deleteTag: async (id) => {
       tags = tags.filter((t) => t.id !== id);
       for (const task of tasks) task.tagIds = task.tagIds.filter((t) => t !== id);
+      for (const r of routines) r.tagIds = r.tagIds.filter((t) => t !== id);
     },
 
     listTasks: async () => clone(tasks),
@@ -105,6 +168,7 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
         updatedAt: now(),
         checklist: [],
         tagIds: [],
+        routineId: null,
       };
       applyInput(task, input);
       tasks.push(task);
@@ -122,8 +186,126 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
       return clone(task);
     },
     deleteTask: async (id) => {
-      findTask(id);
+      const task = findTask(id);
+      if (task.routineId !== null && task.dueDate) skips.add(`${task.routineId}:${task.dueDate}`);
       tasks = tasks.filter((t) => t.id !== id);
+    },
+
+    listRoutines: async () =>
+      clone(
+        [...routines].sort(
+          (a, b) => Number(b.active) - Number(a.active) || a.title.localeCompare(b.title),
+        ),
+      ),
+    createRoutine: async (input, today) => {
+      const routine: Routine = {
+        id: nextId++,
+        ...validateRoutine(input),
+        active: true,
+        createdAt: now(),
+      };
+      routines.push(routine);
+      materialize(today);
+      return clone(routine);
+    },
+    updateRoutine: async (id, input, today) => {
+      const routine = findRoutine(id);
+      Object.assign(routine, validateRoutine(input));
+      for (const task of pendingOf(id, today)) {
+        if (!fallsOn(routine.weekdays, task.dueDate!)) {
+          removeTasks([task]);
+          continue;
+        }
+        Object.assign(task, {
+          title: routine.title,
+          description: routine.description,
+          priority: routine.priority,
+          projectId: routine.projectId,
+          tagIds: [...routine.tagIds],
+          updatedAt: now(),
+        });
+      }
+      materialize(today);
+      return clone(routine);
+    },
+    setRoutineActive: async (id, active, today) => {
+      const routine = findRoutine(id);
+      routine.active = active;
+      if (active) materialize(today);
+      else removeTasks(pendingOf(id, today));
+      return clone(routine);
+    },
+    deleteRoutine: async (id) => {
+      findRoutine(id);
+      removeTasks(pendingOf(id));
+      for (const task of tasks) if (task.routineId === id) task.routineId = null;
+      routines = routines.filter((r) => r.id !== id);
+    },
+    materializeRoutines: async (today) => materialize(today),
+
+    async importData(payload, today) {
+      const result = { tasks: 0, routines: 0, projects: 0, tags: 0 };
+      const projectId = async (name: string | null, color?: string | null) => {
+        if (!name?.trim()) return null;
+        const found = projects.find((p) => p.name.toLowerCase() === name.trim().toLowerCase());
+        if (found) return found.id;
+        result.projects++;
+        return (await backend.createProject({ name, color: color ?? undefined })).id;
+      };
+      const tagIds = async (names: { name: string; color?: string | null }[]) => {
+        const ids: number[] = [];
+        for (const { name, color } of names) {
+          const clean = name.replace(/^#/, "").trim();
+          if (!clean) continue;
+          const found = tags.find((t) => t.name.toLowerCase() === clean.toLowerCase());
+          if (found) ids.push(found.id);
+          else {
+            result.tags++;
+            ids.push((await backend.createTag({ name: clean, color: color ?? undefined })).id);
+          }
+        }
+        return ids;
+      };
+      // Tudo ou nada, como no Rust: valida antes de gravar
+      for (const [i, t] of payload.tasks.entries()) {
+        if (!t.title.trim()) throw new Error(`item ${i + 1}: título da tarefa é obrigatório`);
+      }
+      for (const p of payload.projects) await projectId(p.name, p.color);
+      await tagIds(payload.tags);
+      for (const t of payload.tasks) {
+        const task = await backend.createTask({
+          title: t.title,
+          description: t.description,
+          priority: t.priority,
+          dueDate: t.dueDate,
+          projectId: await projectId(t.project),
+          tagIds: await tagIds(t.tags.map((name) => ({ name }))),
+        });
+        for (const item of t.checklist) {
+          const created = await backend.addChecklistItem(task.id, item.title);
+          if (item.done) await backend.updateChecklistItem(created.id, { done: true });
+        }
+        if (t.completed) {
+          findTask(task.id).completedAt = t.completedAt ?? now();
+        }
+        result.tasks++;
+      }
+      for (const r of payload.routines) {
+        const routine = await backend.createRoutine(
+          {
+            title: r.title,
+            description: r.description,
+            priority: r.priority,
+            projectId: await projectId(r.project),
+            weekdays: r.weekdays,
+            tagIds: await tagIds(r.tags.map((name) => ({ name }))),
+          },
+          today,
+        );
+        if (!r.active) await backend.setRoutineActive(routine.id, false, today);
+        result.routines++;
+      }
+      return result;
     },
 
     addChecklistItem: async (taskId, title) => {
@@ -157,17 +339,23 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
 
   if (!seed) return backend;
   // As listagens esperam os exemplos terminarem de ser criados.
-  const ready = seedExamples(backend);
+  // Só para os dados de exemplo: conclusões em dias passados
+  const backdate = (id: number, completedAt: string) => {
+    const task = tasks.find((t) => t.id === id);
+    if (task) task.completedAt = completedAt;
+  };
+  const ready = seedExamples(backend, backdate);
   return {
     ...backend,
     listProjects: () => ready.then(backend.listProjects),
     listTags: () => ready.then(backend.listTags),
     listTasks: () => ready.then(backend.listTasks),
+    listRoutines: () => ready.then(backend.listRoutines),
   };
 }
 
 /** Dados de exemplo para desenvolver a UI no navegador. */
-async function seedExamples(b: Backend) {
+async function seedExamples(b: Backend, backdate: (id: number, completedAt: string) => void) {
   const today = todayISO();
   const work = await b.createProject({ name: "Trabalho", color: "#6366f1" });
   const home = await b.createProject({ name: "Casa", color: "#10b981" });
@@ -206,4 +394,22 @@ async function seedExamples(b: Backend) {
   });
   await b.createTask({ title: "Comprar presente", dueDate: addDays(today, 5), projectId: home.id });
   await b.createTask({ title: "Ler um capítulo do livro", description: "Sem data definida" });
+
+  await b.createRoutine(
+    { title: "Beber 2 garrafas de água", weekdays: 127, tagIds: [quick.id] },
+    today,
+  );
+  await b.createRoutine({ title: "Ler e-mails", weekdays: 0b0011111, projectId: work.id }, today);
+  await b.createRoutine({ title: "Faxina", weekdays: 0b1000000, projectId: home.id }, today);
+
+  // Conclusões nos últimos 13 dias, para as estatísticas terem o que mostrar
+  const perDay = [3, 5, 2, 0, 4, 6, 3, 1, 4, 2, 5, 3, 0];
+  for (const [i, count] of perDay.entries()) {
+    const date = addDays(today, -(perDay.length - i));
+    for (let n = 0; n < count; n++) {
+      const t = await b.createTask({ title: `Tarefa concluída ${n + 1}`, dueDate: date });
+      await b.setTaskCompleted(t.id, true);
+      backdate(t.id, new Date(`${date}T12:00:00`).toISOString());
+    }
+  }
 }

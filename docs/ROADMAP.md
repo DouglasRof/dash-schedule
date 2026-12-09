@@ -33,18 +33,49 @@
 
 ## Fase 2: Integração com o Windows ✅
 
-- [x] Ícone na bandeja: Abrir, Nova tarefa, Janela flutuante, Iniciar com o Windows, Sair
+- [x] Ícone na bandeja: clique esquerdo abre o app; menu com Abrir, Nova tarefa, Modo flutuante,
+      Iniciar com o Windows, Sair
 - [x] Segundo plano: fechar a janela (X ou Alt+F4) esconde na bandeja; só "Sair" encerra
-- [x] Janela flutuante: compacta, sempre no topo, sem bordas, arrastável, com as tarefas e o
-      progresso do dia; criada só no primeiro uso
+- [x] Modo flutuante: a janela some e fica uma ilha preta pequena colada na borda direita da
+      tela; clicar na ilha faz ela crescer até virar o painel com as tarefas e o progresso do
+      dia; clicar fora, `Esc` ou X encolhe de volta; sem botão na barra de tarefas (só o modo
+      janela normal tem)
 - [x] Atalho global `Ctrl+Alt+Y`: abre o app pronto para adicionar tarefa (ou esconde, se já em foco)
 - [x] Início automático com o Windows (abre direto na bandeja)
 - [x] Instância única: abrir o app de novo só mostra a janela existente
 - [x] Lembra posição e tamanho das janelas
 - [x] Notificação diária (a partir das 8h) com as tarefas de hoje e atrasadas
 - [x] Janelas sincronizadas: o que muda numa aparece na outra
-- [ ] Opacidade ajustável da janela flutuante (adiada para a Fase 5)
+- [ ] Opacidade ajustável e posição arrastável da ilha (adiadas para a Fase 5)
+
+## Fase 3: Feedback, estatísticas e rotinas ✅
+
+- [x] **Rotinas**: tarefas que se repetem em dias da semana (ex.: "Beber água" de segunda a
+      sexta). Cada dia vira uma tarefa normal, criada ao abrir o app ou virar o dia
+  - Editar a rotina atualiza as tarefas pendentes; pausar e excluir removem as pendentes
+  - Rotina de um dia passado não feita conta como "perdida": sai das listas (não acumula
+    atrasadas), mas entra nas estatísticas
+- [x] Barra de progresso do dia (Hoje) e do projeto no cabeçalho
+- [x] Tela de estatísticas: concluídas hoje, últimos 7 dias, sequência (atual e recorde),
+      atrasadas, gráfico de concluídas por dia (14 dias, com tooltip e tabela), cumprimento das
+      rotinas, progresso por projeto, abertas por prioridade
+- [x] Microanimações: checkbox ao concluir, transições de progresso; respeita "reduzir
+      movimento" do Windows
+
+## Fase 4: Importar e exportar ✅
+
+- [x] Importar CSV (detecta `;` do Excel em português ou `,`; lê UTF-8 e Windows-1252), com
+      mapeamento de colunas sugerido pelos cabeçalhos (pt/en)
+- [x] Importar JSON: backup do próprio app (com rotinas e cores) ou lista simples de tarefas
+- [x] Importar Markdown/texto: `- [ ]`/`- [x]`, itens recuados viram checklist, `# Título` vira
+      projeto, atalhos `#tag`, `!alta`/`!media`/`!baixa` e `@hoje`/`@amanhã`/`@10/12`
+- [x] Colar uma lista (várias linhas) no campo de nova tarefa abre a importação
+- [x] Prévia: escolher quais itens entram; duplicadas sinalizadas e desmarcadas; datas
+      inválidas avisadas; projeto padrão para itens sem projeto
+- [x] Importação numa transação só (entra tudo ou nada); cria projetos e tags que faltarem
+- [x] Exportar backup completo (JSON) e planilha (CSV para Excel), com diálogo "Salvar como"
+- [ ] Importar exportações de Todoist e Trello (pós-1.0)
 
 ## Pós-1.0 (backlog)
 
-Tarefas recorrentes, Pomodoro, sincronização na nuvem, Kanban, integração com calendário, versão mobile.
+Checklist modelo nas rotinas, Pomodoro, sincronização na nuvem, Kanban, integração com calendário, versão mobile.

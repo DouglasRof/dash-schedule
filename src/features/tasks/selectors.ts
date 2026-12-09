@@ -6,7 +6,14 @@ export type View =
   | { kind: "upcoming" }
   | { kind: "all" }
   | { kind: "completed" }
-  | { kind: "project"; projectId: number };
+  | { kind: "project"; projectId: number }
+  | { kind: "routines" }
+  | { kind: "stats" }
+  | { kind: "io" };
+
+/** Visões que mostram uma lista de tarefas (as outras são telas próprias). */
+export const isTaskView = (view: View) =>
+  view.kind !== "routines" && view.kind !== "stats" && view.kind !== "io";
 
 export interface TaskFilters {
   search: string;
@@ -18,12 +25,23 @@ export const emptyFilters: TaskFilters = { search: "", priority: null, tagId: nu
 
 export const isDone = (task: Task) => task.completedAt !== null;
 
+/**
+ * Tarefa de rotina de um dia que já passou e não foi feita. Não aparece nas
+ * listas (rotina não acumula atrasadas), mas conta nas estatísticas.
+ */
+export function isMissedRoutine(task: Task, today: string): boolean {
+  return task.routineId !== null && !isDone(task) && task.dueDate !== null && task.dueDate < today;
+}
+
 export function isOverdue(task: Task, today: string): boolean {
-  return !isDone(task) && task.dueDate !== null && task.dueDate < today;
+  return (
+    !isDone(task) && task.dueDate !== null && task.dueDate < today && !isMissedRoutine(task, today)
+  );
 }
 
 /** A tarefa aparece nesta visão? */
 export function inView(task: Task, view: View, today: string): boolean {
+  if (isMissedRoutine(task, today)) return false;
   switch (view.kind) {
     case "today":
       // Abertas que vencem hoje ou estão atrasadas + concluídas hoje
@@ -38,6 +56,10 @@ export function inView(task: Task, view: View, today: string): boolean {
       return isDone(task);
     case "project":
       return task.projectId === view.projectId;
+    case "routines":
+    case "stats":
+    case "io":
+      return false;
   }
 }
 

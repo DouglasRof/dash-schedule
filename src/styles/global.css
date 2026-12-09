@@ -3,6 +3,36 @@
 @theme {
   --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --color-accent: #4f46e5;
+  /* Cor das marcas de gráfico: validada contra o fundo claro e o escuro */
+  --color-accent-chart: #4f46e5;
+  --animate-pop: pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-accent-chart: #818cf8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
 }
 
 @layer base {
@@ -12,5 +42,11 @@
 
   body {
     @apply bg-white text-neutral-900 antialiased select-none dark:bg-neutral-900 dark:text-neutral-100;
+  }
+
+  html.floating,
+  html.floating body {
+    background: transparent;
+    overflow: hidden;
   }
 }

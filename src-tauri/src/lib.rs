@@ -35,9 +35,12 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(WINDOW_STATE_FLAGS)
+                // A janela flutuante é sempre posicionada na borda direita
+                .with_denylist(&[window::FLOATING])
                 .build(),
         )
         .plugin(
@@ -59,6 +62,7 @@ pub fn run() {
             let path = app.path().app_data_dir()?.join(DB_FILE);
             let conn = db::open(&path)?;
             app.manage(Db(Mutex::new(conn)));
+            app.manage(window::FloatingState::default());
 
             tray::setup(app)?;
 
@@ -73,12 +77,16 @@ pub fn run() {
             }
             Ok(())
         })
-        .on_window_event(|window, event| {
+        .on_window_event(|window, event| match event {
             // Fechar (X ou Alt+F4) só esconde: o app continua na bandeja
-            if let WindowEvent::CloseRequested { api, .. } = event {
+            WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
                 let _ = window.hide();
             }
+            WindowEvent::Focused(false) if window.label() == window::FLOATING => {
+                window::on_floating_blur(window);
+            }
+            _ => {}
         })
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
@@ -86,6 +94,15 @@ pub fn run() {
             commands::create_project,
             commands::update_project,
             commands::delete_project,
+            commands::list_routines,
+            commands::create_routine,
+            commands::update_routine,
+            commands::set_routine_active,
+            commands::delete_routine,
+            commands::materialize_routines,
+            commands::import_data,
+            commands::save_text_file,
+            commands::open_text_file,
             commands::list_tags,
             commands::create_tag,
             commands::delete_tag,
@@ -100,6 +117,7 @@ pub fn run() {
             commands::show_main_window,
             commands::toggle_floating_window,
             commands::hide_floating_window,
+            commands::set_floating_expanded,
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Task App");

@@ -1,10 +1,13 @@
 import { useState } from "react";
 import {
+  ArrowDownUp,
+  BarChart3,
   CalendarDays,
   CheckCircle2,
   Hash,
   Inbox,
   PictureInPicture2,
+  Repeat,
   Sun,
   Trash2,
 } from "lucide-react";
@@ -46,6 +49,27 @@ export function Sidebar({ today }: { today: string }) {
         ))}
       </ul>
 
+      <ul className="flex flex-col gap-0.5">
+        <NavItem
+          label="Rotinas"
+          icon={<Repeat className="size-4" />}
+          active={current.kind === "routines"}
+          onClick={() => setView({ kind: "routines" })}
+        />
+        <NavItem
+          label="Estatísticas"
+          icon={<BarChart3 className="size-4" />}
+          active={current.kind === "stats"}
+          onClick={() => setView({ kind: "stats" })}
+        />
+        <NavItem
+          label="Importar e exportar"
+          icon={<ArrowDownUp className="size-4" />}
+          active={current.kind === "io"}
+          onClick={() => setView({ kind: "io" })}
+        />
+      </ul>
+
       <ProjectNav today={today} />
       <TagNav />
 
@@ -53,11 +77,11 @@ export function Sidebar({ today }: { today: string }) {
         <button
           type="button"
           onClick={() => void toggleFloatingWindow()}
-          title="Janela compacta sempre visível com as tarefas de hoje"
+          title="Esconde a janela e deixa uma ilha pequena na borda da tela"
           className="mt-auto flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-neutral-500 hover:bg-neutral-200/40 dark:hover:bg-neutral-800/50"
         >
           <PictureInPicture2 className="size-4" />
-          Janela flutuante
+          Modo flutuante
         </button>
       )}
     </nav>
