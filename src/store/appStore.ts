@@ -38,6 +38,8 @@ export interface AppState {
   pomodoro: pomodoro.PomodoroState;
   /** Focos concluídos por dia */
   pomodoroHistory: pomodoro.History;
+  /** Anotações rápidas do painel flutuante */
+  notes: string;
   loaded: boolean;
   error: string | null;
 
@@ -94,11 +96,16 @@ export interface AppState {
   /** Aplica as fases que já terminaram (chamado pela janela principal). */
   tickPomodoro(now?: number): Promise<void>;
 
+  saveNotes(text: string): Promise<void>;
+
   importData(payload: ImportPayload): Promise<ImportResult | undefined>;
   /** Abre a tela de importação já com esse texto. */
   importPastedText(text: string): void;
   clearPendingImportText(): void;
 }
+
+/** Limite das anotações rápidas (caracteres). */
+export const MAX_NOTES_LENGTH = 20_000;
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -166,6 +173,7 @@ export function createAppStore(backend: Backend) {
       settings: defaultSettings,
       pomodoro: pomodoro.initialState,
       pomodoroHistory: {},
+      notes: "",
       loaded: false,
       error: null,
       view: { kind: "today" },
@@ -196,6 +204,7 @@ export function createAppStore(backend: Backend) {
             settings,
             pomodoro: pomodoro.parseState(rawSettings.pomodoro),
             pomodoroHistory: pomodoro.parseHistory(rawSettings.pomodoroHistory),
+            notes: typeof rawSettings.quickNotes === "string" ? rawSettings.quickNotes : "",
             loaded: true,
           });
         }),
@@ -399,6 +408,13 @@ export function createAppStore(backend: Backend) {
               : undefined;
           // Os avisos desta fase já estavam agendados desde o início do foco
           await savePomodoro(state, history);
+        }),
+
+      saveNotes: (text) =>
+        run(async () => {
+          const notes = text.slice(0, MAX_NOTES_LENGTH);
+          set({ notes });
+          await backend.setSetting("quickNotes", notes);
         }),
 
       importData: (payload) =>

@@ -66,6 +66,8 @@ uma **ilha** pequena na borda direita da tela.
 - **Clique** na ilha para ver as tarefas e a saúde de hoje.
 - **Clique fora**, `Esc` ou **X** recolhe o painel.
 - **Arraste** a ilha para cima ou para baixo para mudar a posição.
+- **Anotações:** abaixo das tarefas, um campo para colar ou escrever algo rápido (um telefone,
+  um link). Salva sozinho e continua lá ao recolher o painel ou fechar o app.
 - O botão **⤢** volta para a janela normal.
 - A opacidade da ilha se ajusta nas Configurações.
 

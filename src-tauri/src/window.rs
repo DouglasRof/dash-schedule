@@ -30,7 +30,7 @@ pub const EVENT_FLOATING_COLLAPSE: &str = "floating-collapse";
 /// ponto da tela nos dois tamanhos, a troca de tamanho não aparece.
 /// A folga transparente em volta é para a sombra.
 const ISLAND_SIZE: (f64, f64) = (64.0, 80.0);
-const PANEL_SIZE: (f64, f64) = (360.0, 500.0);
+const PANEL_SIZE: (f64, f64) = (360.0, 580.0);
 
 /// Logo depois de expandir, o Windows pode devolver o foco a outro programa.
 /// Nesse intervalo, perder o foco não recolhe o painel: ele pega o foco de volta.

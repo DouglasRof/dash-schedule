@@ -113,6 +113,11 @@
 - [x] Avisos agendados no Rust (pontuais mesmo com a janela escondida na bandeja)
 - [x] Tempo restante no painel flutuante; Pomodoros e minutos de foco nas estatísticas
 
+## Anotações rápidas ✅
+
+- [x] Campo de anotações no painel flutuante, abaixo das tarefas; salva sozinho
+      (com atraso de meio segundo e ao recolher o painel)
+
 ## Pós-1.0 (backlog)
 
 Checklist modelo nas rotinas, sincronização na nuvem, Kanban, integração com calendário, versão mobile.
