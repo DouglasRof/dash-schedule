@@ -3,7 +3,7 @@
 Gerenciador de tarefas diárias para desktop (Windows). Ele fica na bandeja do sistema, tem um modo
 flutuante e mostra o seu progresso, tudo com um design minimalista.
 
-> Status: **Fase 4 (importar e exportar)**. Veja o [roadmap](docs/ROADMAP.md).
+> Status: **Fase 5 (design, configurações e saúde)**. Veja o [roadmap](docs/ROADMAP.md).
 
 ## Stack
 
@@ -19,11 +19,16 @@ flutuante e mostra o seu progresso, tudo com um design minimalista.
 - **Fechar a janela** não encerra o app: ele continua na bandeja (perto do relógio). Para sair,
   clique com o botão direito no ícone e escolha **Sair**.
 - **`Ctrl+Alt+Y`** (de qualquer lugar): abre o app com o cursor em "nova tarefa".
-- **`Ctrl+N`**: nova tarefa · **`Esc`**: fecha o painel de detalhes.
+- **Atalhos**: `Ctrl+N` nova tarefa, `Ctrl+F` buscar, `↑`/`↓` navegar, `Espaço` concluir,
+  `Ctrl+1…7` trocar de tela, `?` ver todos.
 - **Modo flutuante**: botão no rodapé da barra lateral (ou no menu da bandeja). A janela some e
   fica uma ilha pequena colada na borda direita da tela; clique nela para ver as tarefas de
   hoje. Clicar fora, `Esc` ou X recolhe. Para voltar à janela normal, use o botão ⤢ do painel.
 
+- **Saúde**: água, remédios e outros hábitos com horários. Cada horário aparece em Hoje quando
+  chega a hora (com notificação); marque e o próximo aparece no horário dele.
+- **Configurações**: tema claro/escuro/automático, notificações, iniciar com o Windows,
+  opacidade da ilha. A ilha do modo flutuante pode ser arrastada na borda.
 - **Rotinas**: tarefas que se repetem nos dias escolhidos (ex.: "Ler e-mails" nos dias úteis).
   A tarefa do dia aparece em Hoje automaticamente.
 - **Estatísticas**: seu ritmo nos últimos dias, sequência, rotinas e projetos.

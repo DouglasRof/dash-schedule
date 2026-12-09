@@ -40,6 +40,7 @@ export function TaskItem({
     <li
       onClick={onSelect}
       aria-selected={selected}
+      data-task-id={task.id}
       className={`group flex cursor-pointer gap-3 rounded-lg px-3 py-2.5 transition-[background-color,opacity] duration-300 ${
         done ? "opacity-70" : ""
       } ${selected ? "bg-accent/10" : "hover:bg-neutral-100 dark:hover:bg-neutral-800/60"}`}

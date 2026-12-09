@@ -9,8 +9,13 @@ import {
   selectTasks,
   todayProgress,
 } from "@/features/tasks/selectors";
+import { HealthDue } from "@/features/health/HealthDue";
+import { daySlots } from "@/features/health/schedule";
+import { useNow } from "@/hooks/useNow";
+import { useTheme } from "@/hooks/useTheme";
 import { useToday } from "@/hooks/useToday";
 import {
+  moveIsland,
   onFloatingCollapse,
   onFloatingExpanded,
   setFloatingExpanded,
@@ -39,8 +44,10 @@ export default function FloatingApp() {
   const load = useAppStore((s) => s.load);
   const loaded = useAppStore((s) => s.loaded);
   const materializeRoutines = useAppStore((s) => s.materializeRoutines);
+  const theme = useAppStore((s) => s.settings.theme);
   const today = useToday();
   const [mode, setMode] = useState<Mode>("island");
+  useTheme(theme);
 
   useEffect(() => {
     void load();
@@ -81,6 +88,7 @@ export default function FloatingApp() {
 
   const open = mode === "panel";
   const shellRef = useSlideInFromEdge();
+  const islandOpacity = useAppStore((s) => s.settings.islandOpacity);
 
   return (
     <div className="relative h-screen w-screen">
@@ -91,8 +99,10 @@ export default function FloatingApp() {
           height: open ? "calc(100vh - 20px)" : undefined,
           transitionTimingFunction: EASE,
           transitionDuration: `${MORPH_MS}ms`,
+          // A opacidade escolhida vale só para a ilha; o painel aberto fica sólido
+          opacity: open || mode === "closing" ? 1 : islandOpacity,
         }}
-        className={`absolute top-1/2 right-0 -translate-y-1/2 overflow-hidden rounded-l-2xl shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition-[width,height,background-color] ${
+        className={`absolute top-1/2 right-0 -translate-y-1/2 overflow-hidden rounded-l-2xl shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition-[width,height,background-color,opacity] ${
           open
             ? "bg-white ring-1 ring-black/10 dark:bg-neutral-900 dark:ring-white/10"
             : "h-14 w-10 bg-black ring-1 ring-white/15 hover:w-[46px]"
@@ -124,21 +134,63 @@ function useSlideInFromEdge() {
   return ref;
 }
 
+/** Distância mínima (px) para um toque na ilha virar arrasto em vez de clique. */
+const DRAG_THRESHOLD = 4;
+
 function Island({ hidden, onOpen }: { hidden: boolean; onOpen: () => void }) {
   const today = useToday();
+  const now = useNow();
   const tasks = useAppStore((s) => s.tasks);
+  const habits = useAppStore((s) => s.habits);
+  const doses = useAppStore((s) => s.doses);
   const { done, total } = todayProgress(tasks, today);
-  const remaining = total - done;
+  const healthDue = daySlots(habits, doses, today, now).filter((s) => s.status === "due").length;
+  const remaining = total - done + healthDue;
+
+  // Arrastar para cima/baixo move a ilha na borda; soltar sem mover abre o painel
+  const drag = useRef<{ startY: number; dragging: boolean; frame: number } | null>(null);
+  const onPointerDown = (e: React.PointerEvent) => {
+    // `setPointerCapture` não existe no ambiente de testes (jsdom)
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    drag.current = { startY: e.screenY, dragging: false, frame: 0 };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    if (!d.dragging && Math.abs(e.screenY - d.startY) < DRAG_THRESHOLD) return;
+    d.dragging = true;
+    const y = e.screenY;
+    cancelAnimationFrame(d.frame);
+    d.frame = requestAnimationFrame(() => void moveIsland(y, false));
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    if (d.dragging) {
+      cancelAnimationFrame(d.frame);
+      void moveIsland(e.screenY, true);
+    } else onOpen();
+  };
 
   return (
     <button
       type="button"
-      onClick={onOpen}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={() => (drag.current = null)}
+      // Teclado (Enter/Espaço): clique sem ponteiro
+      onClick={(e) => e.detail === 0 && onOpen()}
       tabIndex={hidden ? -1 : 0}
       aria-hidden={hidden}
-      title={remaining > 0 ? `${remaining} pendente(s) hoje` : "Tudo feito hoje"}
+      title={
+        remaining > 0
+          ? `${remaining} pendente(s) agora · arraste para mover`
+          : "Tudo feito · arraste para mover"
+      }
       aria-label="Abrir tarefas de hoje"
-      className={`absolute top-1/2 right-0 flex h-14 w-10 -translate-y-1/2 items-center justify-center text-white transition-opacity duration-150 ${
+      className={`absolute top-1/2 right-0 flex h-14 w-10 -translate-y-1/2 cursor-pointer touch-none items-center justify-center text-white transition-opacity duration-150 ${
         hidden ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
@@ -154,6 +206,7 @@ function Island({ hidden, onOpen }: { hidden: boolean; onOpen: () => void }) {
 
 function Panel({ visible, onCollapse }: { visible: boolean; onCollapse: () => void }) {
   const today = useToday();
+  const now = useNow();
   const tasks = useAppStore((s) => s.tasks);
   const toggleTask = useAppStore((s) => s.toggleTask);
   const createTask = useAppStore((s) => s.createTask);
@@ -213,6 +266,10 @@ function Panel({ visible, onCollapse }: { visible: boolean; onCollapse: () => vo
             style={{ width: `${percent}%` }}
           />
         </div>
+      </div>
+
+      <div className="px-2.5">
+        <HealthDue today={today} now={now} compact />
       </div>
 
       <ul className="flex-1 overflow-y-auto px-2.5" aria-label="Tarefas de hoje">

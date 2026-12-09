@@ -47,6 +47,18 @@ export const tauriBackend: Backend = {
 
   importData: (payload, today) => mutate("import_data", { payload, today }),
 
+  listHealthHabits: () => invoke("list_health_habits"),
+  createHealthHabit: (input) => mutate("create_health_habit", { input }),
+  updateHealthHabit: (id, input) => mutate("update_health_habit", { id, input }),
+  setHealthHabitActive: (id, active) => mutate("set_health_habit_active", { id, active }),
+  deleteHealthHabit: (id) => mutate("delete_health_habit", { id }),
+  listHealthDoses: (from) => invoke("list_health_doses", { from }),
+  takeHealthDose: (habitId, date, time) => mutate("take_health_dose", { habitId, date, time }),
+  untakeHealthDose: (habitId, date, time) => mutate("untake_health_dose", { habitId, date, time }),
+
+  getSettings: () => invoke("get_settings"),
+  setSetting: (key, value) => mutate("set_setting", { key, value }),
+
   addChecklistItem: (taskId, title) => mutate("add_checklist_item", { taskId, title }),
   updateChecklistItem: (id, patch) => mutate("update_checklist_item", { id, patch }),
   deleteChecklistItem: (id) => mutate("delete_checklist_item", { id }),

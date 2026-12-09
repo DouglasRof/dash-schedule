@@ -12,6 +12,8 @@ const emptyMessages: Record<View["kind"], string> = {
   routines: "",
   stats: "",
   io: "",
+  health: "",
+  settings: "",
 };
 
 export function TaskList({ today }: { today: string }) {

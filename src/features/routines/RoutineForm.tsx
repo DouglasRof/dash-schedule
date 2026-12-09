@@ -2,7 +2,8 @@ import { useState } from "react";
 import { priorities } from "@/features/tasks/priority";
 import { useAppStore } from "@/store/appStore";
 import type { Priority, Routine, RoutineInput } from "@/types";
-import { presets, WEEKDAYS, WORKDAYS } from "./weekdays";
+import { WeekdayPicker } from "./WeekdayPicker";
+import { WORKDAYS } from "./weekdays";
 
 interface RoutineFormProps {
   /** Rotina a editar; sem ela, o formulário cria uma nova. */
@@ -59,46 +60,7 @@ export function RoutineForm({ routine, onDone }: RoutineFormProps) {
         className="bg-transparent text-sm font-medium outline-none placeholder:font-normal placeholder:text-neutral-400"
       />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex gap-1" role="group" aria-label="Dias da semana">
-          {WEEKDAYS.map((day) => {
-            const on = (weekdays & day.bit) !== 0;
-            return (
-              <button
-                key={day.bit}
-                type="button"
-                aria-pressed={on}
-                aria-label={day.name}
-                title={day.name}
-                onClick={() => setWeekdays(weekdays ^ day.bit)}
-                className={`size-7 rounded-full text-xs font-medium transition-colors ${
-                  on
-                    ? "bg-accent text-white"
-                    : "bg-neutral-100 text-neutral-500 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700"
-                }`}
-              >
-                {day.short}
-              </button>
-            );
-          })}
-        </div>
-        <div className="flex gap-1">
-          {presets.map((p) => (
-            <button
-              key={p.mask}
-              type="button"
-              onClick={() => setWeekdays(p.mask)}
-              className={`rounded-md px-2 py-1 text-xs transition-colors ${
-                weekdays === p.mask
-                  ? "bg-neutral-200 font-medium dark:bg-neutral-700"
-                  : "text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <WeekdayPicker value={weekdays} onChange={setWeekdays} />
 
       <div className="flex flex-wrap items-center gap-2">
         <select

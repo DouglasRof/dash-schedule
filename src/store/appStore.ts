@@ -1,10 +1,19 @@
 import { createStore, useStore } from "zustand";
 import { defaultBackend, type Backend } from "@/services/backend";
 import { emptyFilters, type TaskFilters, type View } from "@/features/tasks/selectors";
-import { todayISO } from "@/utils/date";
+import { addDays, todayISO } from "@/utils/date";
+import {
+  defaultSettings,
+  parseSettings,
+  THEME_CACHE_KEY,
+  type Settings,
+} from "@/features/settings/settings";
 import type { ImportPayload, ImportResult } from "@/features/io/types";
 import type {
   ChecklistItemPatch,
+  HealthDose,
+  HealthHabit,
+  HealthHabitInput,
   Project,
   ProjectInput,
   Routine,
@@ -20,6 +29,10 @@ export interface AppState {
   tags: Tag[];
   tasks: Task[];
   routines: Routine[];
+  habits: HealthHabit[];
+  /** Horários de saúde feitos nos últimos 30 dias */
+  doses: HealthDose[];
+  settings: Settings;
   loaded: boolean;
   error: string | null;
 
@@ -59,6 +72,15 @@ export interface AppState {
   toggleRoutine(id: number): Promise<void>;
   deleteRoutine(id: number): Promise<void>;
 
+  createHabit(input: HealthHabitInput): Promise<HealthHabit | undefined>;
+  updateHabit(id: number, input: HealthHabitInput): Promise<void>;
+  toggleHabit(id: number): Promise<void>;
+  deleteHabit(id: number): Promise<void>;
+  /** Marca ou desmarca um horário de saúde. */
+  toggleDose(habitId: number, date: string, time: string): Promise<void>;
+
+  updateSettings(changes: Partial<Settings>): Promise<void>;
+
   importData(payload: ImportPayload): Promise<ImportResult | undefined>;
   /** Abre a tela de importação já com esse texto. */
   importPastedText(text: string): void;
@@ -96,6 +118,9 @@ export function createAppStore(backend: Backend) {
     /** Rotinas criam/alteram/removem tarefas: recarrega a lista. */
     const refreshTasks = async () => set({ tasks: await backend.listTasks() });
 
+    const replaceHabit = (habit: HealthHabit) =>
+      set((s) => ({ habits: s.habits.map((h) => (h.id === habit.id ? habit : h)) }));
+
     const replaceRoutine = (routine: Routine) =>
       set((s) => ({ routines: s.routines.map((r) => (r.id === routine.id ? routine : r)) }));
 
@@ -109,6 +134,9 @@ export function createAppStore(backend: Backend) {
       tags: [],
       tasks: [],
       routines: [],
+      habits: [],
+      doses: [],
+      settings: defaultSettings,
       loaded: false,
       error: null,
       view: { kind: "today" },
@@ -118,13 +146,18 @@ export function createAppStore(backend: Backend) {
 
       load: () =>
         run(async () => {
-          const [projects, tags, tasks, routines] = await Promise.all([
+          const [projects, tags, tasks, routines, habits, doses, rawSettings] = await Promise.all([
             backend.listProjects(),
             backend.listTags(),
             backend.listTasks(),
             backend.listRoutines(),
+            backend.listHealthHabits(),
+            backend.listHealthDoses(addDays(todayISO(), -30)),
+            backend.getSettings(),
           ]);
-          set({ projects, tags, tasks, routines, loaded: true });
+          const settings = parseSettings(rawSettings);
+          localStorage.setItem(THEME_CACHE_KEY, settings.theme);
+          set({ projects, tags, tasks, routines, habits, doses, settings, loaded: true });
         }),
 
       setView: (view) => set({ view, selectedTaskId: null }),
@@ -249,6 +282,57 @@ export function createAppStore(backend: Backend) {
           if (!current) return;
           replaceRoutine(await backend.setRoutineActive(id, !current.active, todayISO()));
           await refreshTasks();
+        }),
+
+      createHabit: (input) =>
+        run(async () => {
+          const habit = await backend.createHealthHabit(input);
+          set((s) => ({ habits: [...s.habits, habit] }));
+          return habit;
+        }),
+
+      updateHabit: (id, input) =>
+        run(async () => replaceHabit(await backend.updateHealthHabit(id, input))),
+
+      toggleHabit: (id) =>
+        run(async () => {
+          const current = get().habits.find((h) => h.id === id);
+          if (current) replaceHabit(await backend.setHealthHabitActive(id, !current.active));
+        }),
+
+      deleteHabit: (id) =>
+        run(async () => {
+          await backend.deleteHealthHabit(id);
+          set((s) => ({
+            habits: s.habits.filter((h) => h.id !== id),
+            doses: s.doses.filter((d) => d.habitId !== id),
+          }));
+        }),
+
+      toggleDose: (habitId, date, time) =>
+        run(async () => {
+          const taken = get().doses.some(
+            (d) => d.habitId === habitId && d.date === date && d.time === time,
+          );
+          if (taken) {
+            await backend.untakeHealthDose(habitId, date, time);
+            set((s) => ({
+              doses: s.doses.filter(
+                (d) => !(d.habitId === habitId && d.date === date && d.time === time),
+              ),
+            }));
+          } else {
+            const dose = await backend.takeHealthDose(habitId, date, time);
+            set((s) => ({ doses: [...s.doses, dose] }));
+          }
+        }),
+
+      updateSettings: (changes) =>
+        run(async () => {
+          // Aplica na hora (tema muda sem esperar o banco) e depois grava
+          set((s) => ({ settings: { ...s.settings, ...changes } }));
+          if (changes.theme) localStorage.setItem(THEME_CACHE_KEY, changes.theme);
+          for (const [key, value] of Object.entries(changes)) await backend.setSetting(key, value);
         }),
 
       importData: (payload) =>

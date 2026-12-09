@@ -46,7 +46,7 @@
 - [x] Lembra posição e tamanho das janelas
 - [x] Notificação diária (a partir das 8h) com as tarefas de hoje e atrasadas
 - [x] Janelas sincronizadas: o que muda numa aparece na outra
-- [ ] Opacidade ajustável e posição arrastável da ilha (adiadas para a Fase 5)
+- [x] Opacidade ajustável e posição arrastável da ilha (feitas na Fase 5)
 
 ## Fase 3: Feedback, estatísticas e rotinas ✅
 
@@ -75,6 +75,21 @@
 - [x] Importação numa transação só (entra tudo ou nada); cria projetos e tags que faltarem
 - [x] Exportar backup completo (JSON) e planilha (CSV para Excel), com diálogo "Salvar como"
 - [ ] Importar exportações de Todoist e Trello (pós-1.0)
+
+## Fase 5: Design, experiência de uso e Saúde ✅
+
+- [x] **Saúde**: hábitos com horários no dia (água, remédio, outro), com dose/quantidade e dias
+      da semana. Cada horário aparece em Hoje (e no painel flutuante) quando a hora chega;
+      marcou, some, e o próximo aparece no horário dele. Notificação do Windows em cada horário
+- [x] Tela de Saúde: linha do tempo do dia (marcar/desmarcar), cumprimento dos últimos 7 dias,
+      cadastro com sugestões de horários; cartão de Saúde nas estatísticas
+- [x] Configurações: tema Automático/Claro/Escuro (sem piscar ao abrir), opacidade da ilha,
+      voltar a ilha para o meio, resumo diário e lembretes de saúde liga/desliga, iniciar com o
+      Windows (sincronizado com o menu da bandeja), lista de atalhos
+- [x] Ilha arrastável para cima e para baixo na borda (posição salva)
+- [x] Atalhos: setas para navegar, Espaço para concluir, Ctrl+F busca, Ctrl+1…7 telas,
+      Ctrl+, configurações, `?` ajuda
+- [x] Foco visível para navegação por teclado
 
 ## Pós-1.0 (backlog)
 

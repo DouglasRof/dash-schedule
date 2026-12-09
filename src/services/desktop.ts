@@ -99,3 +99,17 @@ export function saveTextFile(
   URL.revokeObjectURL(url);
   return Promise.resolve(defaultName);
 }
+
+// ---- Sistema ----
+
+export const autostartEnabled = () =>
+  isTauri() ? invoke<boolean>("autostart_enabled") : Promise.resolve(false);
+
+export const setAutostart = (enabled: boolean) =>
+  isTauri() ? invoke<boolean>("set_autostart", { enabled }) : Promise.resolve(enabled);
+
+/** Arrasto da ilha na borda (posição do ponteiro na tela). */
+export const moveIsland = (screenY: number, persist: boolean) =>
+  isTauri() ? invoke<void>("move_island", { screenY, persist }) : Promise.resolve();
+
+export const resetIslandPosition = () => call("reset_island_position");

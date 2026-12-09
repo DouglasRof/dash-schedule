@@ -9,11 +9,13 @@ export type View =
   | { kind: "project"; projectId: number }
   | { kind: "routines" }
   | { kind: "stats" }
-  | { kind: "io" };
+  | { kind: "io" }
+  | { kind: "health" }
+  | { kind: "settings" };
 
 /** Visões que mostram uma lista de tarefas (as outras são telas próprias). */
-export const isTaskView = (view: View) =>
-  view.kind !== "routines" && view.kind !== "stats" && view.kind !== "io";
+const SCREENS: View["kind"][] = ["routines", "stats", "io", "health", "settings"];
+export const isTaskView = (view: View) => !SCREENS.includes(view.kind);
 
 export interface TaskFilters {
   search: string;
@@ -59,6 +61,8 @@ export function inView(task: Task, view: View, today: string): boolean {
     case "routines":
     case "stats":
     case "io":
+    case "health":
+    case "settings":
       return false;
   }
 }

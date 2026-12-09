@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { useMemo } from "react";
 import { ProgressBar } from "@/components/ProgressBar";
 import { priorities } from "@/features/tasks/priority";
+import { healthAdherence } from "@/features/health/schedule";
 import { todayProgress } from "@/features/tasks/selectors";
+import { useNow } from "@/hooks/useNow";
 import { useAppStore } from "@/store/appStore";
 import { DailyChart } from "./DailyChart";
 import {
@@ -22,6 +24,13 @@ export function StatsView({ today }: { today: string }) {
   const tasks = useAppStore((s) => s.tasks);
   const projects = useAppStore((s) => s.projects);
   const routines = useAppStore((s) => s.routines);
+  const habits = useAppStore((s) => s.habits);
+  const doses = useAppStore((s) => s.doses);
+  const now = useNow();
+  const health = useMemo(
+    () => healthAdherence(habits, doses, today, now),
+    [habits, doses, today, now],
+  );
 
   const stats = useMemo(() => {
     const adherence = routineAdherence(tasks, routines, today);
@@ -88,6 +97,22 @@ export function StatsView({ today }: { today: string }) {
                 done: r.done,
                 total: r.total,
                 value: `${r.done}/${r.total}`,
+              }))}
+            />
+          )}
+        </Card>
+
+        <Card title="Saúde" subtitle="Horários cumpridos nos últimos 7 dias">
+          {health.length === 0 ? (
+            <Empty>Nenhum hábito de saúde ainda.</Empty>
+          ) : (
+            <MeterList
+              rows={health.map((h) => ({
+                key: h.habit.id,
+                label: h.habit.name,
+                done: h.done,
+                total: h.expected,
+                value: `${percent(h.done, h.expected)}%`,
               }))}
             />
           )}

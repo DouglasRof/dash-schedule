@@ -4,10 +4,12 @@ import {
   BarChart3,
   CalendarDays,
   CheckCircle2,
+  HeartPulse,
   Hash,
   Inbox,
   PictureInPicture2,
   Repeat,
+  Settings,
   Sun,
   Trash2,
 } from "lucide-react";
@@ -15,6 +17,8 @@ import { ProjectNav } from "@/features/projects/ProjectNav";
 import { countOpen, type View } from "@/features/tasks/selectors";
 import { isDesktop, toggleFloatingWindow } from "@/services/desktop";
 import { useAppStore } from "@/store/appStore";
+import { daySlots } from "@/features/health/schedule";
+import { useNow } from "@/hooks/useNow";
 import { NavItem } from "./NavItem";
 
 const views: { view: View; label: string; icon: typeof Sun }[] = [
@@ -28,6 +32,10 @@ export function Sidebar({ today }: { today: string }) {
   const tasks = useAppStore((s) => s.tasks);
   const current = useAppStore((s) => s.view);
   const setView = useAppStore((s) => s.setView);
+  const habits = useAppStore((s) => s.habits);
+  const doses = useAppStore((s) => s.doses);
+  const now = useNow();
+  const healthDue = daySlots(habits, doses, today, now).filter((s) => s.status === "due").length;
 
   return (
     <nav
@@ -51,6 +59,13 @@ export function Sidebar({ today }: { today: string }) {
 
       <ul className="flex flex-col gap-0.5">
         <NavItem
+          label="Saúde"
+          icon={<HeartPulse className="size-4" />}
+          active={current.kind === "health"}
+          count={healthDue}
+          onClick={() => setView({ kind: "health" })}
+        />
+        <NavItem
           label="Rotinas"
           icon={<Repeat className="size-4" />}
           active={current.kind === "routines"}
@@ -73,17 +88,32 @@ export function Sidebar({ today }: { today: string }) {
       <ProjectNav today={today} />
       <TagNav />
 
-      {isDesktop() && (
+      <div className="mt-auto flex flex-col gap-0.5">
         <button
           type="button"
-          onClick={() => void toggleFloatingWindow()}
-          title="Esconde a janela e deixa uma ilha pequena na borda da tela"
-          className="mt-auto flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-neutral-500 hover:bg-neutral-200/40 dark:hover:bg-neutral-800/50"
+          onClick={() => setView({ kind: "settings" })}
+          aria-current={current.kind === "settings" ? "page" : undefined}
+          className={`flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-neutral-200/40 dark:hover:bg-neutral-800/50 ${
+            current.kind === "settings"
+              ? "bg-neutral-200/70 font-medium dark:bg-neutral-800"
+              : "text-neutral-500"
+          }`}
         >
-          <PictureInPicture2 className="size-4" />
-          Modo flutuante
+          <Settings className="size-4" />
+          Configurações
         </button>
-      )}
+        {isDesktop() && (
+          <button
+            type="button"
+            onClick={() => void toggleFloatingWindow()}
+            title="Esconde a janela e deixa uma ilha pequena na borda da tela"
+            className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-neutral-500 hover:bg-neutral-200/40 dark:hover:bg-neutral-800/50"
+          >
+            <PictureInPicture2 className="size-4" />
+            Modo flutuante
+          </button>
+        )}
+      </div>
     </nav>
   );
 }
