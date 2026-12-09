@@ -17,7 +17,7 @@ import { ProjectNav } from "@/features/projects/ProjectNav";
 import { countOpen, type View } from "@/features/tasks/selectors";
 import { isDesktop, toggleFloatingWindow } from "@/services/desktop";
 import { useAppStore } from "@/store/appStore";
-import { daySlots } from "@/features/health/schedule";
+import { pendingHealthCount } from "@/features/health/schedule";
 import { useNow } from "@/hooks/useNow";
 import { NavItem } from "./NavItem";
 
@@ -35,7 +35,7 @@ export function Sidebar({ today }: { today: string }) {
   const habits = useAppStore((s) => s.habits);
   const doses = useAppStore((s) => s.doses);
   const now = useNow();
-  const healthDue = daySlots(habits, doses, today, now).filter((s) => s.status === "due").length;
+  const healthDue = pendingHealthCount(habits, doses, today, now);
 
   return (
     <nav

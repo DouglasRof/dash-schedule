@@ -1,4 +1,11 @@
-import { daySlots, healthAdherence, nextUpcoming, nowTime } from "@/features/health/schedule";
+import {
+  activeSlots,
+  daySlots,
+  healthAdherence,
+  midpoint,
+  nextUpcoming,
+  nowTime,
+} from "@/features/health/schedule";
 import type { HealthDose, HealthHabit } from "@/types";
 
 const today = "2026-12-09"; // quarta
@@ -72,4 +79,49 @@ describe("healthAdherence", () => {
 
 it("nowTime", () => {
   expect(nowTime(new Date(2026, 11, 9, 7, 5))).toBe("07:05");
+});
+
+describe("activeSlots (a tarefa de saúde do período atual)", () => {
+  const twice = habit({ times: ["09:00", "14:00"] }); // vira às 11:30
+
+  it("antes da hora já aparece, para marcar adiantado", () => {
+    expect(activeSlots([twice], [], today, "08:45")).toMatchObject([
+      { time: "09:00", taken: false, late: false },
+    ]);
+  });
+
+  it("marcado antes da hora fica feito até virar o período", () => {
+    const doses = [dose(1, today, "09:00")];
+    expect(activeSlots([twice], doses, today, "08:46")).toMatchObject([
+      { time: "09:00", taken: true },
+    ]);
+    expect(activeSlots([twice], doses, today, "11:29")).toMatchObject([
+      { time: "09:00", taken: true },
+    ]);
+    // passou do meio do caminho: aparece o da tarde
+    expect(activeSlots([twice], doses, today, "11:30")).toMatchObject([
+      { time: "14:00", taken: false, late: false },
+    ]);
+  });
+
+  it("sem marcar depois da hora fica atrasado até virar", () => {
+    expect(activeSlots([twice], [], today, "10:00")).toMatchObject([{ time: "09:00", late: true }]);
+    expect(activeSlots([twice], [], today, "23:00")).toMatchObject([{ time: "14:00", late: true }]);
+  });
+
+  it("pendentes antes dos feitos; ignora dias fora da agenda", () => {
+    const med = habit({ id: 2, name: "Remédio", times: ["08:00"] });
+    const weekend = habit({ id: 3, weekdays: 0b1100000 });
+    const slots = activeSlots([med, twice, weekend], [dose(2, today, "08:00")], today, "08:30");
+    expect(slots.map((s) => [s.habit.name, s.time, s.taken])).toEqual([
+      ["Beber água", "09:00", false],
+      ["Remédio", "08:00", true],
+    ]);
+  });
+
+  it("ponto médio", () => {
+    expect(midpoint("09:00", "14:00")).toBe("11:30");
+    expect(midpoint("09:00", "15:00")).toBe("12:00");
+    expect(midpoint("08:00", "08:01")).toBe("08:00");
+  });
 });

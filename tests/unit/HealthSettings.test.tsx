@@ -5,46 +5,50 @@ import { appStore } from "@/store/appStore";
 
 // O store é único no módulo: cada teste começa na tela Hoje
 beforeEach(() => appStore.setState({ view: { kind: "today" }, selectedTaskId: null }));
+afterEach(() => vi.useRealTimers());
 
 describe("saúde, configurações e atalhos", () => {
-  it("horário que já chegou aparece em Hoje; marcou, some; o próximo fica para depois", async () => {
+  it("água às 09:00 e 14:00: às 08:45 já dá para marcar; depois das 11:30 aparece a da tarde", async () => {
+    // Só o relógio é falso (os timers continuam reais, para o userEvent)
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 9, 8, 45));
     const user = userEvent.setup();
-    render(<App />);
-    await screen.findByText("Nada para hoje. Aproveite o dia!");
+    const { unmount } = render(<App />);
+    await screen.findByRole("heading", { name: "Hoje" });
 
     await user.keyboard("{Control>}5{/Control}");
     expect(screen.getByRole("heading", { name: "Saúde" })).toBeInTheDocument();
-
     await user.click(screen.getByRole("button", { name: /Novo hábito/ }));
     await user.click(screen.getByRole("radio", { name: "Água" })); // preenche "Beber água"
-    // horários: 00:00 (já chegou) e 23:59 (ainda não)
-    for (const t of ["09:00", "14:00", "19:00"]) {
+    await user.click(screen.getByRole("button", { name: "12 em 12 h" })); // 08:00 e 20:00
+    for (const t of ["08:00", "20:00"]) {
       await user.click(screen.getByRole("button", { name: `Remover ${t}` }));
     }
     const time = screen.getByLabelText("Novo horário");
-    for (const t of ["00:00", "23:59"]) {
+    for (const t of ["09:00", "14:00"]) {
       await user.clear(time);
       await user.type(time, t);
       await user.click(screen.getByRole("button", { name: "Adicionar" }));
     }
     await user.type(screen.getByLabelText("Dose ou quantidade"), "500 ml");
     await user.click(screen.getByRole("button", { name: "Criar hábito" }));
+    expect(
+      within(screen.getByRole("list", { name: "Hábitos de saúde" })).getByText("Beber água"),
+    ).toBeInTheDocument();
 
-    const card = within(screen.getByRole("list", { name: "Hábitos de saúde" }));
-    expect(card.getByText("Beber água")).toBeInTheDocument();
-    expect(card.getByRole("button", { name: "Beber água às 00:00" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
-
+    // Em Hoje, às 08:45: a tarefa das 09:00 já está lá
     await user.keyboard("{Control>}1{/Control}");
-    const due = within(screen.getByRole("region", { name: "Saúde agora" }));
-    expect(due.getByText("Beber água")).toBeInTheDocument();
-    expect(due.getByText("Próximo: Beber água às 23:59")).toBeInTheDocument();
+    let health = within(screen.getByRole("list", { name: "Saúde agora" }));
+    await user.click(health.getByRole("checkbox", { name: "Feito: Beber água das 09:00" }));
+    expect(health.getByRole("checkbox", { name: "Desfazer: Beber água das 09:00" })).toBeChecked();
+    unmount();
 
-    await user.click(due.getByRole("checkbox", { name: "Feito: Beber água das 00:00" }));
-    expect(due.queryByRole("checkbox")).not.toBeInTheDocument();
-    expect(due.getByText("Próximo: Beber água às 23:59")).toBeInTheDocument();
+    // 12:30: passou do meio do caminho (11:30), aparece a da tarde
+    vi.setSystemTime(new Date(2026, 11, 9, 12, 30));
+    render(<App />);
+    health = within(await screen.findByRole("list", { name: "Saúde agora" }));
+    expect(health.getByRole("checkbox", { name: "Feito: Beber água das 14:00" })).not.toBeChecked();
+    expect(health.queryByText(/09:00/)).not.toBeInTheDocument();
   });
 
   it("tema escolhido nas configurações vale na hora", async () => {

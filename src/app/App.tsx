@@ -7,7 +7,8 @@ import { QuickAdd } from "@/features/tasks/QuickAdd";
 import { TaskDetail } from "@/features/tasks/TaskDetail";
 import { TaskList } from "@/features/tasks/TaskList";
 import { ProgressBar } from "@/components/ProgressBar";
-import { HealthDue } from "@/features/health/HealthDue";
+import { HealthTasks } from "@/features/health/HealthTasks";
+import { activeSlots } from "@/features/health/schedule";
 import { HealthView } from "@/features/health/HealthView";
 import { ImportExportView } from "@/features/io/ImportExportView";
 import { SettingsView } from "@/features/settings/SettingsView";
@@ -236,8 +237,16 @@ export default function App() {
               <FilterBar />
             </div>
             <div className="flex-1 overflow-y-auto px-6 pb-8">
-              {loaded && view.kind === "today" && <HealthDue today={today} now={now} />}
-              {loaded && <TaskList today={today} />}
+              {loaded && view.kind === "today" && <HealthTasks today={today} now={now} />}
+              {loaded && (
+                <TaskList
+                  today={today}
+                  // Com tarefas de saúde na tela, "Nada para hoje" não faz sentido
+                  hideEmpty={
+                    view.kind === "today" && activeSlots(habits, doses, today, now).length > 0
+                  }
+                />
+              )}
             </div>
           </>
         ) : (

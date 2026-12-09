@@ -79,8 +79,11 @@
 ## Fase 5: Design, experiência de uso e Saúde ✅
 
 - [x] **Saúde**: hábitos com horários no dia (água, remédio, outro), com dose/quantidade e dias
-      da semana. Cada horário aparece em Hoje (e no painel flutuante) quando a hora chega;
-      marcou, some, e o próximo aparece no horário dele. Notificação do Windows em cada horário
+      da semana. Cada hábito aparece como uma tarefa em Hoje (e no painel flutuante): a do
+      horário do período atual. Dá para marcar antes da hora (o lembrete daquele horário não
+      toca); no meio do caminho até o próximo horário, a tarefa vira para o seguinte (ex.: 09:00
+      e 14:00 → vira às 11:30). Passou da hora sem marcar: fica em vermelho até virar.
+      Notificação do Windows em cada horário ainda não marcado
 - [x] Tela de Saúde: linha do tempo do dia (marcar/desmarcar), cumprimento dos últimos 7 dias,
       cadastro com sugestões de horários; cartão de Saúde nas estatísticas
 - [x] Configurações: tema Automático/Claro/Escuro (sem piscar ao abrir), opacidade da ilha,

@@ -25,8 +25,9 @@ flutuante e mostra o seu progresso, tudo com um design minimalista.
   fica uma ilha pequena colada na borda direita da tela; clique nela para ver as tarefas de
   hoje. Clicar fora, `Esc` ou X recolhe. Para voltar à janela normal, use o botão ⤢ do painel.
 
-- **Saúde**: água, remédios e outros hábitos com horários. Cada horário aparece em Hoje quando
-  chega a hora (com notificação); marque e o próximo aparece no horário dele.
+- **Saúde**: água, remédios e outros hábitos com horários. Cada hábito aparece como tarefa em
+  Hoje: marque (mesmo antes da hora) e o lembrete daquele horário não toca; no meio do caminho
+  até o próximo horário, aparece a tarefa seguinte.
 - **Configurações**: tema claro/escuro/automático, notificações, iniciar com o Windows,
   opacidade da ilha. A ilha do modo flutuante pode ser arrastada na borda.
 - **Rotinas**: tarefas que se repetem nos dias escolhidos (ex.: "Ler e-mails" nos dias úteis).

@@ -9,8 +9,8 @@ import {
   selectTasks,
   todayProgress,
 } from "@/features/tasks/selectors";
-import { HealthDue } from "@/features/health/HealthDue";
-import { daySlots } from "@/features/health/schedule";
+import { HealthTasks } from "@/features/health/HealthTasks";
+import { activeSlots, pendingHealthCount } from "@/features/health/schedule";
 import { useNow } from "@/hooks/useNow";
 import { useTheme } from "@/hooks/useTheme";
 import { useToday } from "@/hooks/useToday";
@@ -144,7 +144,7 @@ function Island({ hidden, onOpen }: { hidden: boolean; onOpen: () => void }) {
   const habits = useAppStore((s) => s.habits);
   const doses = useAppStore((s) => s.doses);
   const { done, total } = todayProgress(tasks, today);
-  const healthDue = daySlots(habits, doses, today, now).filter((s) => s.status === "due").length;
+  const healthDue = pendingHealthCount(habits, doses, today, now);
   const remaining = total - done + healthDue;
 
   // Arrastar para cima/baixo move a ilha na borda; soltar sem mover abre o painel
@@ -213,6 +213,9 @@ function Panel({ visible, onCollapse }: { visible: boolean; onCollapse: () => vo
   const [title, setTitle] = useState("");
 
   const items = useMemo(() => selectTasks(tasks, TODAY, emptyFilters, today), [tasks, today]);
+  const habits = useAppStore((s) => s.habits);
+  const doses = useAppStore((s) => s.doses);
+  const hasHealth = activeSlots(habits, doses, today, now).length > 0;
   const { done, total } = todayProgress(tasks, today);
   const percent = total === 0 ? 0 : Math.round((done / total) * 100);
   const iconButton =
@@ -268,36 +271,35 @@ function Panel({ visible, onCollapse }: { visible: boolean; onCollapse: () => vo
         </div>
       </div>
 
-      <div className="px-2.5">
-        <HealthDue today={today} now={now} compact />
+      <div className="flex-1 overflow-y-auto px-2.5">
+        <HealthTasks today={today} now={now} compact />
+        <ul aria-label="Tarefas de hoje">
+          {items.length === 0 && !hasHealth && (
+            <li className="py-10 text-center text-xs text-neutral-400">Nada para hoje 🎉</li>
+          )}
+          {items.map((task) => (
+            <li key={task.id} className="flex items-center gap-2.5 rounded-md px-1.5 py-1.5">
+              <Checkbox
+                checked={isDone(task)}
+                onChange={() => void toggleTask(task.id)}
+                label={isDone(task) ? `Reabrir "${task.title}"` : `Concluir "${task.title}"`}
+                color={priorityColor(task.priority)}
+              />
+              <span
+                className={`truncate text-sm transition-colors ${
+                  isDone(task)
+                    ? "text-neutral-400 line-through"
+                    : isOverdue(task, today)
+                      ? "text-red-500"
+                      : ""
+                }`}
+              >
+                {task.title}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
-
-      <ul className="flex-1 overflow-y-auto px-2.5" aria-label="Tarefas de hoje">
-        {items.length === 0 && (
-          <li className="py-10 text-center text-xs text-neutral-400">Nada para hoje 🎉</li>
-        )}
-        {items.map((task) => (
-          <li key={task.id} className="flex items-center gap-2.5 rounded-md px-1.5 py-1.5">
-            <Checkbox
-              checked={isDone(task)}
-              onChange={() => void toggleTask(task.id)}
-              label={isDone(task) ? `Reabrir "${task.title}"` : `Concluir "${task.title}"`}
-              color={priorityColor(task.priority)}
-            />
-            <span
-              className={`truncate text-sm transition-colors ${
-                isDone(task)
-                  ? "text-neutral-400 line-through"
-                  : isOverdue(task, today)
-                    ? "text-red-500"
-                    : ""
-              }`}
-            >
-              {task.title}
-            </span>
-          </li>
-        ))}
-      </ul>
 
       <form
         className="flex items-center gap-2 border-t border-neutral-200 px-4 py-3 dark:border-neutral-800"

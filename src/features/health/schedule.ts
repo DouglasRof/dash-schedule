@@ -50,6 +50,62 @@ export function daySlots(
   );
 }
 
+const toMinutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+const fromMinutes = (m: number) =>
+  `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+
+/** Ponto médio entre dois horários ("09:00" e "14:00" → "11:30"). */
+export const midpoint = (a: string, b: string) =>
+  fromMinutes(Math.floor((toMinutes(a) + toMinutes(b)) / 2));
+
+export interface ActiveSlot {
+  habit: HealthHabit;
+  time: string;
+  taken: boolean;
+  /** Passou da hora e não foi marcado */
+  late: boolean;
+}
+
+/**
+ * A "tarefa" de saúde de cada hábito agora: o horário do período atual. Cada
+ * horário vale do meio do caminho desde o anterior até o meio do caminho até o
+ * próximo (o primeiro desde 00:00, o último até 24:00). Assim dá para marcar
+ * antes da hora (o lembrete não toca) e, depois do meio do caminho, aparece o
+ * próximo horário.
+ */
+export function activeSlots(
+  habits: HealthHabit[],
+  doses: HealthDose[],
+  date: string,
+  now: string,
+): ActiveSlot[] {
+  const taken = takenSet(doses);
+  const result: ActiveSlot[] = [];
+  for (const habit of habits) {
+    if (!habit.active || !fallsOn(habit.weekdays, date) || habit.times.length === 0) continue;
+    const { times } = habit;
+    const index = times.findIndex((time, i) => {
+      const start = i === 0 ? "00:00" : midpoint(times[i - 1], time);
+      const end = i === times.length - 1 ? "24:00" : midpoint(time, times[i + 1]);
+      return start <= now && now < end;
+    });
+    if (index === -1) continue;
+    const time = times[index];
+    const isTaken = taken.has(doseKey(habit.id, date, time));
+    result.push({ habit, time, taken: isTaken, late: !isTaken && time < now });
+  }
+  // Pendentes primeiro (pela hora), feitos no fim, como nas tarefas
+  return result.sort((a, b) => Number(a.taken) - Number(b.taken) || a.time.localeCompare(b.time));
+}
+
+/** Quantos hábitos têm a tarefa do período atual pendente (contadores da barra e da ilha). */
+export const pendingHealthCount = (
+  habits: HealthHabit[],
+  doses: HealthDose[],
+  date: string,
+  now: string,
+) => activeSlots(habits, doses, date, now).filter((s) => !s.taken).length;
+
 /** Próximo horário ainda não chegado, se houver. */
 export const nextUpcoming = (slots: Slot[]) => slots.find((s) => s.status === "upcoming") ?? null;
 

@@ -49,7 +49,7 @@ export function HealthView({ today, now }: { today: string; now: string }) {
           <HeartPulse className="mx-auto mb-3 size-6" />
           Cadastre a água do dia ou um remédio com horários.
           <br />
-          Cada horário aparece em Hoje quando chegar a hora.
+          Cada horário vira uma tarefa em Hoje, que dá para marcar antes da hora.
         </div>
       )}
 

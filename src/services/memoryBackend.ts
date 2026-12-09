@@ -483,10 +483,6 @@ async function seedExamples(b: Backend, backdate: (id: number, completedAt: stri
   await b.createTask({ title: "Comprar presente", dueDate: addDays(today, 5), projectId: home.id });
   await b.createTask({ title: "Ler um capítulo do livro", description: "Sem data definida" });
 
-  await b.createRoutine(
-    { title: "Beber 2 garrafas de água", weekdays: 127, tagIds: [quick.id] },
-    today,
-  );
   await b.createRoutine({ title: "Ler e-mails", weekdays: 0b0011111, projectId: work.id }, today);
   await b.createRoutine({ title: "Faxina", weekdays: 0b1000000, projectId: home.id }, today);
 
