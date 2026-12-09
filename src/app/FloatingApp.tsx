@@ -235,7 +235,7 @@ function Panel({ visible, onCollapse }: { visible: boolean; onCollapse: () => vo
             {done}/{total}
           </span>
         </h1>
-        <PomodoroChip />
+        <PomodoroChip showWhenIdle />
         <button
           type="button"
           onClick={() => void showMainWindow()}

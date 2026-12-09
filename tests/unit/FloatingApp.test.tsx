@@ -53,4 +53,18 @@ describe("FloatingApp", () => {
     await user.click(screen.getByRole("button", { name: "Abrir tarefas de hoje" }));
     expect(await screen.findByLabelText("Anotações")).toHaveValue("ligar 3199-0000");
   });
+
+  it("pomodoro no painel: iniciar, pausar e continuar pelo cabeçalho", async () => {
+    const user = userEvent.setup();
+    render(<FloatingApp />);
+    await user.click(screen.getByRole("button", { name: "Abrir tarefas de hoje" }));
+    await user.click(await screen.findByRole("button", { name: "Iniciar Pomodoro (Foco, 25:00)" }));
+    expect(appStore.getState().pomodoro.status).toBe("running");
+
+    await user.click(screen.getByRole("button", { name: /^Pausar Pomodoro/ }));
+    expect(appStore.getState().pomodoro.status).toBe("paused");
+    await user.click(screen.getByRole("button", { name: /^Continuar Pomodoro/ }));
+    expect(appStore.getState().pomodoro.status).toBe("running");
+    await appStore.getState().resetPomodoro();
+  });
 });

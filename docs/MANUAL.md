@@ -45,7 +45,8 @@ a cada 4 focos, pausa de **15 min** (os tempos se ajustam nas Configurações).
 - No painel de uma tarefa, **Focar nesta tarefa** liga o Pomodoro a ela.
 - Quando o foco termina, chega uma notificação e a pausa começa sozinha. No fim da pausa vem
   outro aviso, e o próximo foco espera você iniciar.
-- O painel flutuante mostra o tempo restante no cabeçalho (clique para pausar ou continuar).
+- No painel flutuante, o cabeçalho tem o botão do Pomodoro: **▶ 25:00** inicia, e com ele
+  rodando um clique pausa ou continua.
 - 🍅 mostra os focos concluídos hoje; as Estatísticas mostram os minutos de foco do dia.
 
 ## Rotinas
