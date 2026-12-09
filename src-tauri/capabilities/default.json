@@ -1,7 +1,13 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Capability for the main window",
-  "windows": ["main"],
-  "permissions": ["core:default", "opener:default"]
+  "description": "Permissões da janela principal e do painel rápido",
+  "windows": ["main", "floating"],
+  "permissions": [
+    "core:default",
+    "opener:default",
+    "notification:default",
+    "updater:default",
+    "process:allow-restart"
+  ]
 }
