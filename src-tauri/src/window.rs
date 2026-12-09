@@ -36,10 +36,79 @@ const PANEL_SIZE: (f64, f64) = (360.0, 500.0);
 /// Nesse intervalo, perder o foco não recolhe o painel: ele pega o foco de volta.
 const EXPAND_GRACE: Duration = Duration::from_millis(600);
 
+/// Chave da configuração com a altura da ilha na borda (0 = topo, 1 = base).
+const OFFSET_SETTING: &str = "islandOffset";
+const DEFAULT_OFFSET: f64 = 0.5;
+
 #[derive(Default)]
 pub struct FloatingState {
     expanded: Mutex<bool>,
     expanded_at: Mutex<Option<Instant>>,
+    /// Altura atual da ilha (fração da área útil); `None` = ler das configurações
+    offset: Mutex<Option<f64>>,
+}
+
+/// Altura da ilha: a da memória (durante o arrasto) ou a salva nas configurações.
+fn island_offset(app: &AppHandle) -> f64 {
+    if let Some(state) = app.try_state::<FloatingState>()
+        && let Some(offset) = *lock(&state.offset)
+    {
+        return offset;
+    }
+    app.try_state::<crate::commands::Db>()
+        .and_then(|db| {
+            crate::db::settings::get(&db.conn(), OFFSET_SETTING)
+                .ok()
+                .flatten()
+        })
+        .and_then(|v| v.as_f64())
+        .unwrap_or(DEFAULT_OFFSET)
+        .clamp(0.0, 1.0)
+}
+
+/// Arrasto da ilha na borda: `screen_y` é a posição do ponteiro na tela (pontos
+/// lógicos). Com `persist`, grava a posição nas configurações (fim do arrasto).
+pub fn move_island(app: &AppHandle, screen_y: f64, persist: bool) -> tauri::Result<()> {
+    let Some(floating) = app.get_webview_window(FLOATING) else {
+        return Ok(());
+    };
+    let Some(monitor) = floating.primary_monitor()? else {
+        return Ok(());
+    };
+    let area = monitor.work_area();
+    let physical_y = screen_y * monitor.scale_factor();
+    let offset =
+        ((physical_y - area.position.y as f64) / area.size.height as f64).clamp(0.05, 0.95);
+    if let Some(state) = app.try_state::<FloatingState>() {
+        *lock(&state.offset) = Some(offset);
+        if *lock(&state.expanded) {
+            return Ok(()); // o painel aberto não se move
+        }
+    }
+    if persist && let Some(db) = app.try_state::<crate::commands::Db>() {
+        let _ = crate::db::settings::set(&db.conn(), OFFSET_SETTING, &offset.into());
+    }
+    resize(app, &floating, false)
+}
+
+/// Volta a ilha para o meio da borda.
+pub fn reset_island_position(app: &AppHandle) -> tauri::Result<()> {
+    if let Some(state) = app.try_state::<FloatingState>() {
+        *lock(&state.offset) = Some(DEFAULT_OFFSET);
+    }
+    if let Some(db) = app.try_state::<crate::commands::Db>() {
+        let _ = crate::db::settings::set(&db.conn(), OFFSET_SETTING, &DEFAULT_OFFSET.into());
+    }
+    match app.get_webview_window(FLOATING) {
+        Some(floating)
+            if !app
+                .try_state::<FloatingState>()
+                .is_some_and(|s| *lock(&s.expanded)) =>
+        {
+            resize(app, &floating, false)
+        }
+        _ => Ok(()),
+    }
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -152,7 +221,8 @@ fn enter_floating(app: &AppHandle, floating: &WebviewWindow) -> tauri::Result<()
 }
 
 /// Ajusta tamanho e posição: colada na borda direita da área útil do monitor
-/// principal, centralizada na vertical (o painel cresce para a esquerda).
+/// principal, na altura escolhida pelo usuário (o painel cresce para a esquerda,
+/// centrado na ilha e sem sair da tela).
 fn resize(app: &AppHandle, floating: &WebviewWindow, expanded: bool) -> tauri::Result<()> {
     if let Some(state) = app.try_state::<FloatingState>() {
         *lock(&state.expanded) = expanded;
@@ -175,7 +245,8 @@ fn resize(app: &AppHandle, floating: &WebviewWindow, expanded: bool) -> tauri::R
             (height * scale).round() as i32,
         );
         let x = area.position.x + area.size.width as i32 - w;
-        let center_y = area.position.y + area.size.height as i32 / 2;
+        let center_y =
+            area.position.y + (area.size.height as f64 * island_offset(app)).round() as i32;
         let max_y = area.position.y + area.size.height as i32 - h;
         let y = (center_y - h / 2).clamp(area.position.y, max_y.max(area.position.y));
         floating.set_position(PhysicalPosition::new(x, y))?;

@@ -101,6 +101,18 @@ pub fn run() {
             commands::delete_routine,
             commands::materialize_routines,
             commands::import_data,
+            commands::list_health_habits,
+            commands::create_health_habit,
+            commands::update_health_habit,
+            commands::set_health_habit_active,
+            commands::delete_health_habit,
+            commands::list_health_doses,
+            commands::take_health_dose,
+            commands::untake_health_dose,
+            commands::get_settings,
+            commands::set_setting,
+            commands::autostart_enabled,
+            commands::set_autostart,
             commands::save_text_file,
             commands::open_text_file,
             commands::list_tags,
@@ -118,6 +130,8 @@ pub fn run() {
             commands::toggle_floating_window,
             commands::hide_floating_window,
             commands::set_floating_expanded,
+            commands::move_island,
+            commands::reset_island_position,
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Task App");

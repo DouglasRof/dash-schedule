@@ -2,11 +2,21 @@
 
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{App, AppHandle};
+use tauri::{App, AppHandle, Manager, Wry};
 use tauri_plugin_autostart::ManagerExt as _;
 use tauri_plugin_window_state::AppHandleExt as _;
 
 use crate::window;
+
+/// Item "Iniciar com o Windows" do menu, para refletir mudanças feitas nas configurações.
+struct AutostartItem(CheckMenuItem<Wry>);
+
+/// Atualiza a marca do item "Iniciar com o Windows" no menu da bandeja.
+pub fn sync_autostart(app: &AppHandle, enabled: bool) {
+    if let Some(item) = app.try_state::<AutostartItem>() {
+        let _ = item.0.set_checked(enabled);
+    }
+}
 
 pub fn setup(app: &App) -> tauri::Result<()> {
     let autostart_enabled = app.autolaunch().is_enabled().unwrap_or(false);
@@ -22,6 +32,7 @@ pub fn setup(app: &App) -> tauri::Result<()> {
         autostart_enabled,
         None::<&str>,
     )?;
+    app.manage(AutostartItem(autostart.clone()));
     let quit = MenuItem::with_id(app, "quit", "Sair", true, None::<&str>)?;
     let menu = Menu::with_items(
         app,
@@ -67,7 +78,7 @@ pub fn setup(app: &App) -> tauri::Result<()> {
     Ok(())
 }
 
-fn toggle_autostart(app: &AppHandle, item: &CheckMenuItem<tauri::Wry>) {
+fn toggle_autostart(app: &AppHandle, item: &CheckMenuItem<Wry>) {
     let manager = app.autolaunch();
     let enabled = manager.is_enabled().unwrap_or(false);
     let result = if enabled {

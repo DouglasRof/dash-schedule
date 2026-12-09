@@ -23,3 +23,13 @@ pub fn hide_floating_window(app: AppHandle) {
 pub fn set_floating_expanded(app: AppHandle, expanded: bool) -> Result<()> {
     Ok(window::set_floating_expanded(&app, expanded)?)
 }
+
+#[tauri::command]
+pub fn move_island(app: AppHandle, screen_y: f64, persist: bool) -> Result<()> {
+    Ok(window::move_island(&app, screen_y, persist)?)
+}
+
+#[tauri::command]
+pub fn reset_island_position(app: AppHandle) -> Result<()> {
+    Ok(window::reset_island_position(&app)?)
+}
