@@ -42,7 +42,7 @@ export function Sidebar({ today }: { today: string }) {
       aria-label="Navegação"
       className="flex w-56 shrink-0 flex-col gap-5 overflow-y-auto bg-neutral-50 px-2 py-4 dark:bg-neutral-950"
     >
-      <h1 className="px-2 text-sm font-semibold tracking-tight">Task App</h1>
+      <h1 className="px-2 text-sm font-semibold tracking-tight">Tascker</h1>
 
       <ul className="flex flex-col gap-0.5">
         {views.map(({ view, label, icon: Icon }) => (

@@ -112,7 +112,7 @@ mod tests {
 
     #[test]
     fn copia_do_dia_e_limpeza() {
-        let dir = std::env::temp_dir().join(format!("task-app-backup-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tascker-backup-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let db_path = dir.join("tasks.db");
         let conn = db::open(&db_path).unwrap();

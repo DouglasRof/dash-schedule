@@ -262,7 +262,7 @@ fn resize(app: &AppHandle, floating: &WebviewWindow, expanded: bool) -> tauri::R
 
 fn create_floating(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     WebviewWindowBuilder::new(app, FLOATING, WebviewUrl::App("index.html".into()))
-        .title("Task App")
+        .title("Tascker")
         .inner_size(ISLAND_SIZE.0, ISLAND_SIZE.1)
         .resizable(false)
         .decorations(false)

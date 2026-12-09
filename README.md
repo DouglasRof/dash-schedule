@@ -1,4 +1,4 @@
-# Task App
+# Tascker
 
 Gerenciador de tarefas diárias para desktop (Windows). Ele fica na bandeja do sistema, tem um modo
 flutuante e mostra o seu progresso, tudo com um design minimalista.

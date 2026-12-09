@@ -4,7 +4,9 @@ import { priorityLabel } from "@/features/tasks/priority";
 import { toCsv } from "./csv";
 import { emptyPayload, type ImportPayload, type ImportRoutine, type ImportTask } from "./types";
 
-export const BACKUP_FORMAT = "task-app-backup";
+export const BACKUP_FORMAT = "tascker-backup";
+/** Backups exportados quando o app ainda se chamava "Task App" */
+const LEGACY_BACKUP_FORMAT = "task-app-backup";
 export const BACKUP_VERSION = 1;
 
 export interface AppData {
@@ -75,10 +77,12 @@ export function parseJsonImport(text: string): ImportPayload {
 
   const record = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
   const rawTasks = Array.isArray(data) ? data : asArray(record.tasks);
-  if (!Array.isArray(data) && record.format !== BACKUP_FORMAT && !Array.isArray(record.tasks)) {
-    throw new Error(
-      "JSON não reconhecido: esperado um backup do Task App ou uma lista de tarefas.",
-    );
+  if (
+    !Array.isArray(data) &&
+    ![BACKUP_FORMAT, LEGACY_BACKUP_FORMAT].includes(String(record.format)) &&
+    !Array.isArray(record.tasks)
+  ) {
+    throw new Error("JSON não reconhecido: esperado um backup do Tascker ou uma lista de tarefas.");
   }
 
   payload.projects = asArray(record.projects)

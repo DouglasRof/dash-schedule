@@ -2,6 +2,10 @@
 
 Como gerar uma versão (instalador + atualização automática) e o que conferir antes.
 
+> **Nome e identificador:** o app se chama **Tascker**, mas o identificador interno continua
+> `com.taskapp.desktop` (em `tauri.conf.json`). Ele define a pasta dos dados
+> (`%APPDATA%\com.taskapp.desktop`): se mudar, o app abre sem as tarefas existentes.
+
 ## Uma vez só: preparar o repositório
 
 ### 1. Permissões do GitHub Actions
@@ -15,21 +19,21 @@ consegue abrir o PR de versão.
 O app só aceita atualizações assinadas com a sua chave. Para gerar a chave, no seu computador:
 
 ```bash
-npm run tauri signer generate -- -w "$HOME\.tauri\task-app.key"
+npm run tauri signer generate -- -w "$HOME\.tauri\tascker.key"
 ```
 
 O comando pede uma senha (pode ficar vazia) e gera dois arquivos:
 
-- `task-app.key` (privada): **nunca** vai para o repositório. Guarde também uma cópia segura; se
+- `tascker.key` (privada): **nunca** vai para o repositório. Guarde também uma cópia segura; se
   ela for perdida, quem já tem o app instalado não consegue mais receber atualizações.
-- `task-app.key.pub` (pública): vai para o repositório.
+- `tascker.key.pub` (pública): vai para o repositório.
 
 Depois:
 
-1. Abra `task-app.key.pub`, copie o conteúdo e cole no lugar de `COLE_AQUI_A_CHAVE_PUBLICA` em
+1. Abra `tascker.key.pub`, copie o conteúdo e cole no lugar de `COLE_AQUI_A_CHAVE_PUBLICA` em
    `src-tauri/tauri.updater.conf.json`. Faça o commit.
 2. No GitHub, em **Settings → Secrets and variables → Actions → New repository secret**, crie:
-   - `TAURI_SIGNING_PRIVATE_KEY`: o conteúdo de `task-app.key`.
+   - `TAURI_SIGNING_PRIVATE_KEY`: o conteúdo de `tascker.key`.
    - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: a senha (ou vazio).
 
 Sem a chave, o release funciona do mesmo jeito, só que sem atualização automática (o CI avisa).
@@ -86,4 +90,4 @@ O que depende do Windows não roda no CI:
 - [ ] Configurações → Backup → Abrir pasta: há um `tasks-AAAA-MM-DD.db` de hoje
 - [ ] Exportar e importar o backup JSON
 - [ ] **Memória:** com o app só na bandeja por alguns minutos, no Gerenciador de Tarefas
-      (processos "Task App" + "Microsoft Edge WebView2"), a meta é ficar abaixo de cerca de 80 MB
+      (processos "Tascker" + "Microsoft Edge WebView2"), a meta é ficar abaixo de cerca de 80 MB

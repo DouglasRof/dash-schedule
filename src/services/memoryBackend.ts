@@ -141,7 +141,7 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
   };
 
   const backend: Backend = {
-    appInfo: async () => ({ name: "Task App", version: "dev" }),
+    appInfo: async () => ({ name: "Tascker", version: "dev" }),
 
     listProjects: async () =>
       clone(

@@ -1,4 +1,4 @@
-# Manual do Task App
+# Manual do Tascker
 
 Gerenciador de tarefas diárias para Windows. Ele fica na bandeja (perto do relógio) e tem um modo
 flutuante discreto.

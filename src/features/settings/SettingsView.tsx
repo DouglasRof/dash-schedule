@@ -152,7 +152,7 @@ export function SettingsView() {
       </Section>
 
       <Section title="Sobre">
-        <Row label="Task App" hint={version ? `Versão ${version}` : undefined}>
+        <Row label="Tascker" hint={version ? `Versão ${version}` : undefined}>
           {update && typeof update === "object" && update.status === "available" ? (
             <button
               type="button"

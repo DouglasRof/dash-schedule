@@ -86,7 +86,7 @@ mod tests {
 
     #[test]
     fn migracao_e_idempotente() {
-        let dir = std::env::temp_dir().join(format!("task-app-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tascker-test-{}", std::process::id()));
         let path = dir.join("tasks.db");
         drop(open(&path).unwrap());
         drop(open(&path).unwrap()); // reabrir não reaplica migrações

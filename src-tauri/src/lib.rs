@@ -153,5 +153,5 @@ pub fn run() {
             commands::reset_island_position,
         ])
         .run(tauri::generate_context!())
-        .expect("erro ao iniciar o Task App");
+        .expect("erro ao iniciar o Tascker");
 }
