@@ -83,6 +83,15 @@ describe("backup JSON", () => {
     ]);
   });
 
+  it("aceita backups do tempo em que o app se chamava Task App", () => {
+    const old = JSON.stringify({
+      format: "task-app-backup",
+      version: 1,
+      tasks: [{ title: "antiga" }],
+    });
+    expect(parseJsonImport(old).tasks.map((t) => t.title)).toEqual(["antiga"]);
+  });
+
   it("aceita lista simples e rejeita JSON estranho", () => {
     expect(
       parseJsonImport('[{"title":"a"},{"name":"b"},{"x":1}]').tasks.map((t) => t.title),

@@ -84,6 +84,36 @@ describe("appStore", () => {
     expect(s().routines).toHaveLength(0);
   });
 
+  it("saúde: hábito com horários, marcar e desmarcar horário", async () => {
+    const { s } = setup();
+    const habit = await s().createHabit({
+      name: "Beber água",
+      kind: "water",
+      times: ["14:00", "09:00"],
+      weekdays: 127,
+    });
+    expect(s().habits[0].times).toEqual(["09:00", "14:00"]);
+
+    await s().toggleDose(habit!.id, "2026-12-09", "09:00");
+    expect(s().doses).toMatchObject([{ habitId: habit!.id, time: "09:00" }]);
+    await s().toggleDose(habit!.id, "2026-12-09", "09:00");
+    expect(s().doses).toHaveLength(0);
+
+    await s().toggleHabit(habit!.id);
+    expect(s().habits[0].active).toBe(false);
+    await s().deleteHabit(habit!.id);
+    expect(s().habits).toHaveLength(0);
+  });
+
+  it("configurações: padrão, alterar e recarregar", async () => {
+    const { s } = setup();
+    await s().load();
+    expect(s().settings.theme).toBe("system");
+    await s().updateSettings({ theme: "dark", islandOpacity: 0.7 });
+    await s().load();
+    expect(s().settings).toMatchObject({ theme: "dark", islandOpacity: 0.7 });
+  });
+
   it("guarda a mensagem de erro em vez de lançar", async () => {
     const { s } = setup();
     const result = await s().createTask({ title: "   " });

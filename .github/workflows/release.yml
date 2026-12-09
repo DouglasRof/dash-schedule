@@ -39,8 +39,25 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Atualização automática: só se a chave de assinatura estiver nos secrets
+      # (docs/LANCAMENTO.md). Sem ela, o instalador sai normalmente, sem atualizador.
+      - name: Configuração do atualizador
+        id: updater
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -n "$KEY" ]; then
+            echo "args=--config src-tauri/tauri.updater.conf.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY não configurado: release sem atualização automática"
+          fi
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ needs.release-please.outputs.tag_name }}
+          args: ${{ steps.updater.outputs.args }}
+          includeUpdaterJson: true

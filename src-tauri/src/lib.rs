@@ -1,3 +1,4 @@
+mod backup;
 mod commands;
 mod db;
 mod error;
@@ -13,7 +14,7 @@ use tauri_plugin_window_state::StateFlags;
 
 use commands::Db;
 
-const DB_FILE: &str = "tasks.db";
+pub(crate) const DB_FILE: &str = "tasks.db";
 
 /// Argumento usado pelo início automático: abre direto na bandeja.
 const ARG_MINIMIZED: &str = "--minimized";
@@ -36,6 +37,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_process::init())
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(WINDOW_STATE_FLAGS)
@@ -62,9 +64,24 @@ pub fn run() {
             let path = app.path().app_data_dir()?.join(DB_FILE);
             let conn = db::open(&path)?;
             app.manage(Db(Mutex::new(conn)));
+
+            // Backup do dia em segundo plano (não atrasa a abertura)
+            std::thread::spawn(move || {
+                if let Err(e) = backup::daily(&path) {
+                    eprintln!("backup automático falhou: {e}");
+                }
+            });
             app.manage(window::FloatingState::default());
 
             tray::setup(app)?;
+
+            // Atualização automática: só com a configuração de assinatura presente
+            // (src-tauri/tauri.updater.conf.json, aplicada no build de release).
+            // Sem ela (ex.: desenvolvimento), o app funciona normalmente sem atualizador.
+            if app.config().plugins.0.contains_key("updater") {
+                app.handle()
+                    .plugin(tauri_plugin_updater::Builder::new().build())?;
+            }
 
             // Se outro programa já usa o atalho, o app abre normalmente sem ele
             if let Err(e) = app.global_shortcut().register(shortcut) {
@@ -101,6 +118,18 @@ pub fn run() {
             commands::delete_routine,
             commands::materialize_routines,
             commands::import_data,
+            commands::list_health_habits,
+            commands::create_health_habit,
+            commands::update_health_habit,
+            commands::set_health_habit_active,
+            commands::delete_health_habit,
+            commands::list_health_doses,
+            commands::take_health_dose,
+            commands::untake_health_dose,
+            commands::get_settings,
+            commands::set_setting,
+            commands::autostart_enabled,
+            commands::set_autostart,
             commands::save_text_file,
             commands::open_text_file,
             commands::list_tags,
@@ -118,7 +147,11 @@ pub fn run() {
             commands::toggle_floating_window,
             commands::hide_floating_window,
             commands::set_floating_expanded,
+            commands::move_island,
+            commands::backup_now,
+            commands::open_backups_folder,
+            commands::reset_island_position,
         ])
         .run(tauri::generate_context!())
-        .expect("erro ao iniciar o Task App");
+        .expect("erro ao iniciar o Tascker");
 }

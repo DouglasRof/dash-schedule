@@ -99,3 +99,31 @@ export function saveTextFile(
   URL.revokeObjectURL(url);
   return Promise.resolve(defaultName);
 }
+
+// ---- Sistema ----
+
+export const autostartEnabled = () =>
+  isTauri() ? invoke<boolean>("autostart_enabled") : Promise.resolve(false);
+
+export const setAutostart = (enabled: boolean) =>
+  isTauri() ? invoke<boolean>("set_autostart", { enabled }) : Promise.resolve(enabled);
+
+/** Arrasto da ilha na borda (posição do ponteiro na tela). */
+export const moveIsland = (screenY: number, persist: boolean) =>
+  isTauri() ? invoke<void>("move_island", { screenY, persist }) : Promise.resolve();
+
+export const resetIslandPosition = () => call("reset_island_position");
+
+// ---- Backup ----
+
+/** Faz um backup do banco agora; retorna o caminho do arquivo. */
+export const backupNow = () =>
+  isTauri() ? invoke<string>("backup_now") : Promise.resolve("(disponível só no app instalado)");
+
+export const openBackupsFolder = () => call("open_backups_folder");
+
+/** Versão do app (do `tauri.conf.json`, que lê do package.json). */
+export const appVersion = () =>
+  isTauri()
+    ? invoke<{ version: string }>("app_info").then((info) => info.version)
+    : Promise.resolve("dev");

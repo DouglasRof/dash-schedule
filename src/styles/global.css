@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tema escolhido pelo usuário (Configurações): classe .dark no <html>, não só o do sistema */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --color-accent: #4f46e5;
@@ -20,10 +23,8 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-accent-chart: #818cf8;
-  }
+.dark {
+  --color-accent-chart: #818cf8;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -37,7 +38,17 @@
 
 @layer base {
   :root {
-    color-scheme: light dark;
+    color-scheme: light;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+
+  /* Foco visível para quem navega pelo teclado */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
   body {

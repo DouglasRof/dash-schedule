@@ -12,9 +12,11 @@ const emptyMessages: Record<View["kind"], string> = {
   routines: "",
   stats: "",
   io: "",
+  health: "",
+  settings: "",
 };
 
-export function TaskList({ today }: { today: string }) {
+export function TaskList({ today, hideEmpty = false }: { today: string; hideEmpty?: boolean }) {
   const tasks = useAppStore((s) => s.tasks);
   const projects = useAppStore((s) => s.projects);
   const tags = useAppStore((s) => s.tags);
@@ -32,6 +34,7 @@ export function TaskList({ today }: { today: string }) {
     filters.search.trim() !== "" || filters.priority !== null || filters.tagId !== null;
 
   if (visible.length === 0) {
+    if (hideEmpty && !filtering) return null;
     return (
       <p className="py-16 text-center text-sm text-neutral-400">
         {filtering ? "Nenhuma tarefa encontrada com esses filtros." : emptyMessages[view.kind]}

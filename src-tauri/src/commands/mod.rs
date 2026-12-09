@@ -2,21 +2,27 @@
 //! e delegam para `crate::db`, onde fica a lógica (e os testes).
 
 mod app;
+mod backup;
 mod checklist;
 mod files;
+mod health;
 mod import;
 mod projects;
 mod routines;
+mod settings;
 mod tags;
 mod tasks;
 mod window;
 
 pub use app::*;
+pub use backup::*;
 pub use checklist::*;
 pub use files::*;
+pub use health::*;
 pub use import::*;
 pub use projects::*;
 pub use routines::*;
+pub use settings::*;
 pub use tags::*;
 pub use tasks::*;
 pub use window::*;

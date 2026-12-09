@@ -1,15 +1,15 @@
 [package]
-name = "task-app"
+name = "tascker"
 version = "0.1.0"
 description = "Gerenciador de tarefas diárias para desktop"
-authors = ["Task App contributors"]
+authors = ["Tascker contributors"]
 edition = "2024"
 
 [lib]
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
-name = "task_app_lib"
+name = "tascker_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -28,6 +28,8 @@ tauri-plugin-window-state = "2.5.1"
 tauri-plugin-notification = "2.8.1"
 tauri-plugin-single-instance = "2.5.5"
 tauri-plugin-dialog = "2.9.0"
+tauri-plugin-updater = "2.14.1"
+tauri-plugin-process = "2.4.0"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

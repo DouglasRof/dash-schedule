@@ -1,9 +1,11 @@
 //! Acesso ao SQLite: abertura, migrações e repositórios por entidade.
 
 pub mod checklist;
+pub mod health;
 pub mod import;
 pub mod projects;
 pub mod routines;
+pub mod settings;
 pub mod tags;
 pub mod tasks;
 
@@ -19,6 +21,7 @@ use crate::error::{Error, Result};
 const MIGRATIONS: &[&str] = &[
     include_str!("../../migrations/0001_init.sql"),
     include_str!("../../migrations/0002_routines.sql"),
+    include_str!("../../migrations/0003_health_settings.sql"),
 ];
 
 pub fn open(path: &Path) -> Result<Connection> {
@@ -83,7 +86,7 @@ mod tests {
 
     #[test]
     fn migracao_e_idempotente() {
-        let dir = std::env::temp_dir().join(format!("task-app-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tascker-test-{}", std::process::id()));
         let path = dir.join("tasks.db");
         drop(open(&path).unwrap());
         drop(open(&path).unwrap()); // reabrir não reaplica migrações

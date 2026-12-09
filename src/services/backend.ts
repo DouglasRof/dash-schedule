@@ -3,6 +3,9 @@ import type {
   AppInfo,
   ChecklistItem,
   ChecklistItemPatch,
+  HealthDose,
+  HealthHabit,
+  HealthHabitInput,
   Project,
   ProjectInput,
   Routine,
@@ -44,6 +47,19 @@ export interface Backend {
   /** Cria as tarefas de hoje das rotinas; retorna quantas foram criadas. */
   materializeRoutines(today: string): Promise<number>;
 
+  listHealthHabits(): Promise<HealthHabit[]>;
+  createHealthHabit(input: HealthHabitInput): Promise<HealthHabit>;
+  updateHealthHabit(id: number, input: HealthHabitInput): Promise<HealthHabit>;
+  setHealthHabitActive(id: number, active: boolean): Promise<HealthHabit>;
+  deleteHealthHabit(id: number): Promise<void>;
+  /** Horários feitos a partir de `from` (`YYYY-MM-DD`). */
+  listHealthDoses(from: string): Promise<HealthDose[]>;
+  takeHealthDose(habitId: number, date: string, time: string): Promise<HealthDose>;
+  untakeHealthDose(habitId: number, date: string, time: string): Promise<void>;
+
+  getSettings(): Promise<Record<string, unknown>>;
+  setSetting(key: string, value: unknown): Promise<void>;
+
   /** Importa tudo numa transação; projetos e tags por nome (cria os que faltam). */
   importData(payload: ImportPayload, today: string): Promise<ImportResult>;
 
@@ -64,6 +80,7 @@ export interface Backend {
  */
 export function defaultBackend(): Backend {
   if (isTauri()) return tauriBackend;
-  const seed = import.meta.env.DEV && import.meta.env.MODE !== "test";
+  // Dados de exemplo só no `npm run dev` (nem nos testes, nem nos testes de ponta a ponta)
+  const seed = import.meta.env.MODE === "development";
   return createMemoryBackend({ seed });
 }

@@ -94,3 +94,35 @@ export interface RoutineInput {
   weekdays: number;
   tagIds?: number[];
 }
+
+export type HealthKind = "water" | "medicine" | "other";
+
+export interface HealthHabit {
+  id: number;
+  name: string;
+  kind: HealthKind;
+  /** Quantidade livre: "500 ml", "1 comprimido" */
+  dose: string;
+  /** Horários "HH:MM" em ordem */
+  times: string[];
+  weekdays: number;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface HealthHabitInput {
+  name: string;
+  kind: HealthKind;
+  dose?: string;
+  times: string[];
+  weekdays: number;
+}
+
+/** Um horário marcado como feito. */
+export interface HealthDose {
+  id: number;
+  habitId: number;
+  date: string;
+  time: string;
+  takenAt: string;
+}

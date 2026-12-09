@@ -13,6 +13,8 @@ const placeholders: Record<View["kind"], string> = {
   routines: "Adicionar tarefa",
   stats: "Adicionar tarefa",
   io: "Adicionar tarefa",
+  health: "Adicionar tarefa",
+  settings: "Adicionar tarefa",
 };
 
 /** Campo de adição rápida: digite e Enter. Herda o contexto da visão atual. */

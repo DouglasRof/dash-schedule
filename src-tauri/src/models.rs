@@ -197,3 +197,42 @@ pub struct ImportResult {
     pub projects: usize,
     pub tags: usize,
 }
+
+// ---- Saúde (Fase 5) ----
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct HealthHabit {
+    pub id: i64,
+    pub name: String,
+    /// "water", "medicine" ou "other"
+    pub kind: String,
+    pub dose: String,
+    /// Horários "HH:MM" em ordem
+    pub times: Vec<String>,
+    pub weekdays: u8,
+    pub active: bool,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HealthHabitInput {
+    pub name: String,
+    pub kind: String,
+    #[serde(default)]
+    pub dose: String,
+    pub times: Vec<String>,
+    pub weekdays: u8,
+}
+
+/// Um horário marcado como feito.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct HealthDose {
+    pub id: i64,
+    pub habit_id: i64,
+    pub date: String,
+    pub time: String,
+    pub taken_at: String,
+}

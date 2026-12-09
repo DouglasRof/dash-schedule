@@ -1,4 +1,15 @@
-import type { Priority, Project, Routine, RoutineInput, Tag, Task, TaskInput } from "@/types";
+import type {
+  HealthDose,
+  HealthHabit,
+  HealthHabitInput,
+  Priority,
+  Project,
+  Routine,
+  RoutineInput,
+  Tag,
+  Task,
+  TaskInput,
+} from "@/types";
 import { fallsOn } from "@/features/routines/weekdays";
 import { addDays, todayISO } from "@/utils/date";
 import type { Backend } from "./backend";
@@ -12,6 +23,9 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
   let tags: Tag[] = [];
   let tasks: Task[] = [];
   let routines: Routine[] = [];
+  let habits: HealthHabit[] = [];
+  let doses: HealthDose[] = [];
+  const settings: Record<string, unknown> = {};
   /** "rotina:data" dos dias em que a tarefa da rotina foi excluída */
   const skips = new Set<string>();
   let nextId = 1;
@@ -104,8 +118,30 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
     return routine;
   };
 
+  const validateHabit = (input: HealthHabitInput) => {
+    const times = [...new Set(input.times.map((t) => t.trim()))].sort();
+    if (times.length === 0) throw new Error("adicione pelo menos um horário");
+    const bad = times.find((t) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(t));
+    if (bad) throw new Error(`horário inválido: "${bad}" (use HH:MM)`);
+    if (!input.weekdays || input.weekdays > 127)
+      throw new Error("escolha pelo menos um dia da semana");
+    return {
+      name: required(input.name, "nome"),
+      kind: input.kind,
+      dose: (input.dose ?? "").trim(),
+      times,
+      weekdays: input.weekdays,
+    };
+  };
+
+  const findHabit = (id: number) => {
+    const habit = habits.find((h) => h.id === id);
+    if (!habit) throw new Error("registro não encontrado");
+    return habit;
+  };
+
   const backend: Backend = {
-    appInfo: async () => ({ name: "Task App", version: "dev" }),
+    appInfo: async () => ({ name: "Tascker", version: "dev" }),
 
     listProjects: async () =>
       clone(
@@ -243,6 +279,56 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
     },
     materializeRoutines: async (today) => materialize(today),
 
+    listHealthHabits: async () =>
+      clone(
+        [...habits].sort(
+          (a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name),
+        ),
+      ),
+    createHealthHabit: async (input) => {
+      const habit: HealthHabit = {
+        id: nextId++,
+        ...validateHabit(input),
+        active: true,
+        createdAt: now(),
+      };
+      habits.push(habit);
+      return clone(habit);
+    },
+    updateHealthHabit: async (id, input) => {
+      const habit = findHabit(id);
+      Object.assign(habit, validateHabit(input));
+      return clone(habit);
+    },
+    setHealthHabitActive: async (id, active) => {
+      const habit = findHabit(id);
+      habit.active = active;
+      return clone(habit);
+    },
+    deleteHealthHabit: async (id) => {
+      findHabit(id);
+      habits = habits.filter((h) => h.id !== id);
+      doses = doses.filter((d) => d.habitId !== id);
+    },
+    listHealthDoses: async (from) => clone(doses.filter((d) => d.date >= from)),
+    takeHealthDose: async (habitId, date, time) => {
+      findHabit(habitId);
+      let dose = doses.find((d) => d.habitId === habitId && d.date === date && d.time === time);
+      if (!dose) {
+        dose = { id: nextId++, habitId, date, time, takenAt: now() };
+        doses.push(dose);
+      }
+      return clone(dose);
+    },
+    untakeHealthDose: async (habitId, date, time) => {
+      doses = doses.filter((d) => !(d.habitId === habitId && d.date === date && d.time === time));
+    },
+
+    getSettings: async () => clone(settings),
+    setSetting: async (key, value) => {
+      settings[key] = value;
+    },
+
     async importData(payload, today) {
       const result = { tasks: 0, routines: 0, projects: 0, tags: 0 };
       const projectId = async (name: string | null, color?: string | null) => {
@@ -351,6 +437,8 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
     listTags: () => ready.then(backend.listTags),
     listTasks: () => ready.then(backend.listTasks),
     listRoutines: () => ready.then(backend.listRoutines),
+    listHealthHabits: () => ready.then(backend.listHealthHabits),
+    listHealthDoses: (from) => ready.then(() => backend.listHealthDoses(from)),
   };
 }
 
@@ -395,12 +483,24 @@ async function seedExamples(b: Backend, backdate: (id: number, completedAt: stri
   await b.createTask({ title: "Comprar presente", dueDate: addDays(today, 5), projectId: home.id });
   await b.createTask({ title: "Ler um capítulo do livro", description: "Sem data definida" });
 
-  await b.createRoutine(
-    { title: "Beber 2 garrafas de água", weekdays: 127, tagIds: [quick.id] },
-    today,
-  );
   await b.createRoutine({ title: "Ler e-mails", weekdays: 0b0011111, projectId: work.id }, today);
   await b.createRoutine({ title: "Faxina", weekdays: 0b1000000, projectId: home.id }, today);
+
+  const water = await b.createHealthHabit({
+    name: "Beber água",
+    kind: "water",
+    dose: "500 ml",
+    times: ["09:00", "11:00", "14:00", "16:00", "18:00"],
+    weekdays: 127,
+  });
+  await b.createHealthHabit({
+    name: "Vitamina D",
+    kind: "medicine",
+    dose: "1 cápsula",
+    times: ["08:00"],
+    weekdays: 127,
+  });
+  await b.takeHealthDose(water.id, today, "09:00");
 
   // Conclusões nos últimos 13 dias, para as estatísticas terem o que mostrar
   const perDay = [3, 5, 2, 0, 4, 6, 3, 1, 4, 2, 5, 3, 0];
