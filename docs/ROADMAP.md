@@ -94,6 +94,17 @@
       Ctrl+, configurações, `?` ajuda
 - [x] Foco visível para navegação por teclado
 
+## Fase 6: Estabilização e lançamento ✅
+
+- [x] Ícone próprio do app (`design/icon.svg`)
+- [x] Backup automático do banco (um por dia, guardando 7), com Fazer backup agora e Abrir pasta
+- [x] Testes de ponta a ponta (Playwright) dos fluxos principais, rodando no CI
+- [x] Instalador NSIS/MSI em português, por usuário (sem administrador)
+- [x] Atualização automática pelo GitHub Releases (ativa com a chave de assinatura)
+- [x] Seção Sobre com a versão e Verificar atualizações
+- [x] Manual de uso (`docs/MANUAL.md`) e guia de lançamento (`docs/LANCAMENTO.md`)
+- [ ] Assinatura do executável (opcional: certificado ou Azure Trusted Signing)
+
 ## Pós-1.0 (backlog)
 
 Checklist modelo nas rotinas, Pomodoro, sincronização na nuvem, Kanban, integração com calendário, versão mobile.

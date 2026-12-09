@@ -63,7 +63,7 @@ Feitos automaticamente pelo [release-please](https://github.com/googleapis/relea
 ## Antes de abrir um PR
 
 ```bash
-npm run lint && npm run typecheck && npm test
+npm run lint && npm run typecheck && npm test && npm run test:e2e
 npm run rust:lint && npm run rust:test
 ```
 

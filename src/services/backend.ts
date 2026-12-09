@@ -80,6 +80,7 @@ export interface Backend {
  */
 export function defaultBackend(): Backend {
   if (isTauri()) return tauriBackend;
-  const seed = import.meta.env.DEV && import.meta.env.MODE !== "test";
+  // Dados de exemplo só no `npm run dev` (nem nos testes, nem nos testes de ponta a ponta)
+  const seed = import.meta.env.MODE === "development";
   return createMemoryBackend({ seed });
 }
