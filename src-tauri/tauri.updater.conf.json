@@ -5,7 +5,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "COLE_AQUI_A_CHAVE_PUBLICA",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhERThENkMwMjUyNkIzODMKUldTRHN5WWx3TmJvalordWE0NzcydUhKV0YveFptTmJ5dzZxeTJBTndpMTVkTVpFTnIwMzVjcTMK",
       "endpoints": [
         "https://github.com/DouglasRof/dash-schedule/releases/latest/download/latest.json"
       ],
