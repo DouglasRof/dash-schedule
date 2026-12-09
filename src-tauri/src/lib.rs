@@ -1,3 +1,4 @@
+mod alarms;
 mod backup;
 mod commands;
 mod db;
@@ -72,6 +73,7 @@ pub fn run() {
                 }
             });
             app.manage(window::FloatingState::default());
+            app.manage(alarms::Alarms::default());
 
             tray::setup(app)?;
 
@@ -149,6 +151,7 @@ pub fn run() {
             commands::set_floating_expanded,
             commands::move_island,
             commands::backup_now,
+            commands::set_pomodoro_alarms,
             commands::open_backups_folder,
             commands::reset_island_position,
         ])

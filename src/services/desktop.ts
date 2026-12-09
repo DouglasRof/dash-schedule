@@ -127,3 +127,16 @@ export const appVersion = () =>
   isTauri()
     ? invoke<{ version: string }>("app_info").then((info) => info.version)
     : Promise.resolve("dev");
+
+// ---- Pomodoro ----
+
+/** Agenda no Rust os avisos do Pomodoro (substitui os anteriores; vazio cancela). */
+export const setPomodoroAlarms = (alarms: { at: number; title: string; body: string }[]) =>
+  isTauri() ? invoke<void>("set_pomodoro_alarms", { alarms }) : Promise.resolve();
+
+/** Um aviso do Pomodoro disparou (a fase terminou). */
+export function onPomodoroAlarm(handler: () => void): () => void {
+  if (!isTauri()) return () => {};
+  const unlisten = listen("pomodoro-alarm", handler);
+  return () => void unlisten.then((fn) => fn());
+}

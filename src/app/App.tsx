@@ -29,7 +29,9 @@ import { useHealthReminders } from "@/hooks/useHealthReminders";
 import { useNow } from "@/hooks/useNow";
 import { useTheme } from "@/hooks/useTheme";
 import { useToday } from "@/hooks/useToday";
-import { onFocusQuickAdd } from "@/services/desktop";
+import { alarms as pomodoroAlarms, configFrom } from "@/features/pomodoro/pomodoro";
+import { onFocusQuickAdd, onPomodoroAlarm, setPomodoroAlarms } from "@/services/desktop";
+import { appStore } from "@/store/appStore";
 import { useAppStore } from "@/store/appStore";
 import type { Project, Task } from "@/types";
 import { parseISODate } from "@/utils/date";
@@ -145,6 +147,23 @@ export default function App() {
   useEffect(() => {
     if (loaded) void materializeRoutines(today);
   }, [loaded, today, materializeRoutines]);
+
+  // Pomodoro: esta janela grava as viradas de fase (a flutuante só mostra).
+  // A cada segundo, e na hora em que o aviso do Rust dispara.
+  const tickPomodoro = useAppStore((s) => s.tickPomodoro);
+  const pomodoroRunning = useAppStore((s) => s.pomodoro.status === "running");
+  useEffect(() => {
+    if (!pomodoroRunning) return;
+    const id = setInterval(() => void tickPomodoro(), 1000);
+    return () => clearInterval(id);
+  }, [pomodoroRunning, tickPomodoro]);
+  useEffect(() => onPomodoroAlarm(() => void tickPomodoro()), [tickPomodoro]);
+  // Ao abrir o app (os avisos agendados não sobrevivem a um reinício)
+  useEffect(() => {
+    if (!loaded) return;
+    const { pomodoro, settings: current } = appStore.getState();
+    void setPomodoroAlarms(pomodoroAlarms(pomodoro, configFrom(current)));
+  }, [loaded]);
 
   useDailyReminder(tasks, today, loaded, settings.dailyReminder);
   useHealthReminders(habits, doses, today, now, loaded && settings.healthReminders);

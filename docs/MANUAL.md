@@ -36,6 +36,19 @@ como uma **tarefa em Hoje** e no painel flutuante: a do horário atual.
 - Passou da hora sem marcar: fica em **vermelho** até virar.
 - Uma **notificação** chega em cada horário ainda não marcado (dá para desligar nas Configurações).
 
+## Pomodoro
+
+Um cronômetro de foco fica no rodapé da barra lateral: **25 min de foco**, pausa de **5 min** e,
+a cada 4 focos, pausa de **15 min** (os tempos se ajustam nas Configurações).
+
+- **▶** inicia ou continua, **⏸** pausa, **⏭** pula a fase, **⟲** reinicia.
+- No painel de uma tarefa, **Focar nesta tarefa** liga o Pomodoro a ela.
+- Quando o foco termina, chega uma notificação e a pausa começa sozinha. No fim da pausa vem
+  outro aviso, e o próximo foco espera você iniciar.
+- No painel flutuante, o cabeçalho tem o botão do Pomodoro: **▶ 25:00** inicia, e com ele
+  rodando um clique pausa ou continua.
+- 🍅 mostra os focos concluídos hoje; as Estatísticas mostram os minutos de foco do dia.
+
 ## Rotinas
 
 Tarefas que se repetem, como "Ler e-mails" nos dias úteis. A tarefa do dia aparece em Hoje ao
@@ -54,6 +67,8 @@ uma **ilha** pequena na borda direita da tela.
 - **Clique** na ilha para ver as tarefas e a saúde de hoje.
 - **Clique fora**, `Esc` ou **X** recolhe o painel.
 - **Arraste** a ilha para cima ou para baixo para mudar a posição.
+- **Anotações:** abaixo das tarefas, um campo para colar ou escrever algo rápido (um telefone,
+  um link). Salva sozinho e continua lá ao recolher o painel ou fechar o app.
 - O botão **⤢** volta para a janela normal.
 - A opacidade da ilha se ajusta nas Configurações.
 

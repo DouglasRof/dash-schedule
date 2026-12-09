@@ -105,6 +105,19 @@
 - [x] Manual de uso (`docs/MANUAL.md`) e guia de lançamento (`docs/LANCAMENTO.md`)
 - [ ] Assinatura do executável (opcional: certificado ou Azure Trusted Signing)
 
+## Pomodoro ✅
+
+- [x] Cronômetro de foco e pausa na barra lateral (▶ ⏸ ⏭ ⟲), com focos do dia (🍅)
+- [x] Focar numa tarefa a partir do painel de detalhes
+- [x] Pausa começa sozinha depois do foco; pausa longa a cada N focos; tempos ajustáveis
+- [x] Avisos agendados no Rust (pontuais mesmo com a janela escondida na bandeja)
+- [x] Tempo restante no painel flutuante; Pomodoros e minutos de foco nas estatísticas
+
+## Anotações rápidas ✅
+
+- [x] Campo de anotações no painel flutuante, abaixo das tarefas; salva sozinho
+      (com atraso de meio segundo e ao recolher o painel)
+
 ## Pós-1.0 (backlog)
 
-Checklist modelo nas rotinas, Pomodoro, sincronização na nuvem, Kanban, integração com calendário, versão mobile.
+Checklist modelo nas rotinas, sincronização na nuvem, Kanban, integração com calendário, versão mobile.

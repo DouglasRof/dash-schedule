@@ -27,6 +27,8 @@ export function StatsView({ today }: { today: string }) {
   const habits = useAppStore((s) => s.habits);
   const doses = useAppStore((s) => s.doses);
   const now = useNow();
+  const pomodoroToday = useAppStore((s) => s.pomodoroHistory[today] ?? 0);
+  const focusMinutes = useAppStore((s) => s.settings.pomodoroFocus);
   const health = useMemo(
     () => healthAdherence(habits, doses, today, now),
     [habits, doses, today, now],
@@ -54,7 +56,7 @@ export function StatsView({ today }: { today: string }) {
 
   return (
     <div className="flex flex-col gap-4 pb-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatTile
           label="Concluídas hoje"
           value={stats.day.done}
@@ -66,6 +68,11 @@ export function StatsView({ today }: { today: string }) {
           value={stats.streak.current}
           unit={stats.streak.current === 1 ? "dia" : "dias"}
           note={`recorde: ${stats.streak.best} ${stats.streak.best === 1 ? "dia" : "dias"}`}
+        />
+        <StatTile
+          label="Pomodoros hoje"
+          value={pomodoroToday}
+          note={`${pomodoroToday * focusMinutes} min de foco`}
         />
         <StatTile
           label="Atrasadas"

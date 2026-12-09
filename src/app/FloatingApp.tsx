@@ -10,6 +10,8 @@ import {
   todayProgress,
 } from "@/features/tasks/selectors";
 import { HealthTasks } from "@/features/health/HealthTasks";
+import { QuickNotes } from "@/features/notes/QuickNotes";
+import { PomodoroChip } from "@/features/pomodoro/PomodoroChip";
 import { activeSlots, pendingHealthCount } from "@/features/health/schedule";
 import { useNow } from "@/hooks/useNow";
 import { useTheme } from "@/hooks/useTheme";
@@ -233,6 +235,7 @@ function Panel({ visible, onCollapse }: { visible: boolean; onCollapse: () => vo
             {done}/{total}
           </span>
         </h1>
+        <PomodoroChip showWhenIdle />
         <button
           type="button"
           onClick={() => void showMainWindow()}
@@ -298,6 +301,8 @@ function Panel({ visible, onCollapse }: { visible: boolean; onCollapse: () => vo
           ))}
         </ul>
       </div>
+
+      <QuickNotes />
 
       <form
         className="flex items-center gap-2 border-t border-neutral-200 px-4 py-3 dark:border-neutral-800"

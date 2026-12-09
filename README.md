@@ -31,6 +31,7 @@ flutuante e mostra o seu progresso, tudo com um design minimalista.
   até o próximo horário, aparece a tarefa seguinte.
 - **Configurações**: tema claro/escuro/automático, notificações, iniciar com o Windows,
   opacidade da ilha. A ilha do modo flutuante pode ser arrastada na borda.
+- **Pomodoro**: cronômetro de foco na barra lateral; foque numa tarefa pelo painel de detalhes.
 - **Rotinas**: tarefas que se repetem nos dias escolhidos (ex.: "Ler e-mails" nos dias úteis).
   A tarefa do dia aparece em Hoje automaticamente.
 - **Estatísticas**: seu ritmo nos últimos dias, sequência, rotinas e projetos.

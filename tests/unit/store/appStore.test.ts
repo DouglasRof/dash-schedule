@@ -114,6 +114,34 @@ describe("appStore", () => {
     expect(s().settings).toMatchObject({ theme: "dark", islandOpacity: 0.7 });
   });
 
+  it("pomodoro: focar numa tarefa, terminar o foco, contar e começar a pausa", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 9, 9, 0));
+    try {
+      const { s } = setup();
+      await s().load();
+      const task = await s().createTask({ title: "Relatório" });
+      await s().startPomodoro(task!.id);
+      expect(s().pomodoro).toMatchObject({ phase: "focus", status: "running", taskId: task!.id });
+
+      await s().pausePomodoro();
+      expect(s().pomodoro.status).toBe("paused");
+      await s().startPomodoro();
+
+      vi.setSystemTime(new Date(2026, 11, 9, 9, 26));
+      await s().tickPomodoro();
+      expect(s().pomodoro).toMatchObject({ phase: "short", status: "running", cycle: 1 });
+      expect(s().pomodoroHistory).toEqual({ "2026-12-09": 1 });
+
+      // gravado: sobrevive a recarregar
+      await s().load();
+      expect(s().pomodoro.phase).toBe("short");
+      expect(s().pomodoroHistory["2026-12-09"]).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("guarda a mensagem de erro em vez de lançar", async () => {
     const { s } = setup();
     const result = await s().createTask({ title: "   " });

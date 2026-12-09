@@ -10,6 +10,12 @@ export interface Settings {
   dailyReminder: boolean;
   /** Notificação em cada horário dos hábitos de saúde */
   healthReminders: boolean;
+  /** Pomodoro (minutos) */
+  pomodoroFocus: number;
+  pomodoroShortBreak: number;
+  pomodoroLongBreak: number;
+  /** Pausa longa a cada N focos */
+  pomodoroLongEvery: number;
 }
 
 export const defaultSettings: Settings = {
@@ -17,7 +23,15 @@ export const defaultSettings: Settings = {
   islandOpacity: 1,
   dailyReminder: true,
   healthReminders: true,
+  pomodoroFocus: 25,
+  pomodoroShortBreak: 5,
+  pomodoroLongBreak: 15,
+  pomodoroLongEvery: 4,
 };
+
+/** Número inteiro dentro da faixa, ou o padrão. */
+const intIn = (v: unknown, min: number, max: number, fallback: number) =>
+  typeof v === "number" && Number.isInteger(v) && v >= min && v <= max ? v : fallback;
 
 /** Lê o que veio do banco, caindo no padrão para valores ausentes ou inválidos. */
 export function parseSettings(raw: Record<string, unknown>): Settings {
@@ -36,6 +50,10 @@ export function parseSettings(raw: Record<string, unknown>): Settings {
       typeof raw.healthReminders === "boolean"
         ? raw.healthReminders
         : defaultSettings.healthReminders,
+    pomodoroFocus: intIn(raw.pomodoroFocus, 1, 180, defaultSettings.pomodoroFocus),
+    pomodoroShortBreak: intIn(raw.pomodoroShortBreak, 1, 60, defaultSettings.pomodoroShortBreak),
+    pomodoroLongBreak: intIn(raw.pomodoroLongBreak, 1, 120, defaultSettings.pomodoroLongBreak),
+    pomodoroLongEvery: intIn(raw.pomodoroLongEvery, 2, 12, defaultSettings.pomodoroLongEvery),
   };
 }
 

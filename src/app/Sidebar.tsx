@@ -13,6 +13,7 @@ import {
   Sun,
   Trash2,
 } from "lucide-react";
+import { PomodoroWidget } from "@/features/pomodoro/PomodoroWidget";
 import { ProjectNav } from "@/features/projects/ProjectNav";
 import { countOpen, type View } from "@/features/tasks/selectors";
 import { isDesktop, toggleFloatingWindow } from "@/services/desktop";
@@ -89,6 +90,9 @@ export function Sidebar({ today }: { today: string }) {
       <TagNav />
 
       <div className="mt-auto flex flex-col gap-0.5">
+        <div className="mb-2">
+          <PomodoroWidget />
+        </div>
         <button
           type="button"
           onClick={() => setView({ kind: "settings" })}

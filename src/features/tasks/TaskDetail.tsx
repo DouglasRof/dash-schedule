@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Plus, Repeat, Trash2, X } from "lucide-react";
+import { Plus, Repeat, Timer, Trash2, X } from "lucide-react";
 import { Checkbox } from "@/components/Checkbox";
+import { PomodoroChip } from "@/features/pomodoro/PomodoroChip";
 import { useAppStore } from "@/store/appStore";
 import type { Task } from "@/types";
 import { ChecklistEditor } from "./ChecklistEditor";
@@ -22,6 +23,11 @@ export function TaskDetail({ task }: { task: Task }) {
   const selectTask = useAppStore((s) => s.selectTask);
   const setView = useAppStore((s) => s.setView);
   const routine = useAppStore((s) => s.routines.find((r) => r.id === task.routineId));
+  const startPomodoro = useAppStore((s) => s.startPomodoro);
+  const inFocus = useAppStore(
+    (s) =>
+      s.pomodoro.taskId === task.id && s.pomodoro.status !== "idle" && s.pomodoro.phase === "focus",
+  );
 
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description);
@@ -89,6 +95,22 @@ export function TaskDetail({ task }: { task: Task }) {
             }`}
           />
         </div>
+
+        {!done &&
+          (inFocus ? (
+            <div className="flex items-center gap-2 text-xs text-neutral-500">
+              Em foco <PomodoroChip />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void startPomodoro(task.id)}
+              className="flex items-center justify-center gap-2 rounded-md border border-neutral-200 py-1.5 text-sm text-neutral-600 hover:border-accent hover:text-accent dark:border-neutral-700 dark:text-neutral-300"
+            >
+              <Timer className="size-4" />
+              Focar nesta tarefa (Pomodoro)
+            </button>
+          ))}
 
         {routine && (
           <button
