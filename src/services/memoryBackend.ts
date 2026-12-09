@@ -243,6 +243,71 @@ export function createMemoryBackend({ seed = false } = {}): Backend {
     },
     materializeRoutines: async (today) => materialize(today),
 
+    async importData(payload, today) {
+      const result = { tasks: 0, routines: 0, projects: 0, tags: 0 };
+      const projectId = async (name: string | null, color?: string | null) => {
+        if (!name?.trim()) return null;
+        const found = projects.find((p) => p.name.toLowerCase() === name.trim().toLowerCase());
+        if (found) return found.id;
+        result.projects++;
+        return (await backend.createProject({ name, color: color ?? undefined })).id;
+      };
+      const tagIds = async (names: { name: string; color?: string | null }[]) => {
+        const ids: number[] = [];
+        for (const { name, color } of names) {
+          const clean = name.replace(/^#/, "").trim();
+          if (!clean) continue;
+          const found = tags.find((t) => t.name.toLowerCase() === clean.toLowerCase());
+          if (found) ids.push(found.id);
+          else {
+            result.tags++;
+            ids.push((await backend.createTag({ name: clean, color: color ?? undefined })).id);
+          }
+        }
+        return ids;
+      };
+      // Tudo ou nada, como no Rust: valida antes de gravar
+      for (const [i, t] of payload.tasks.entries()) {
+        if (!t.title.trim()) throw new Error(`item ${i + 1}: título da tarefa é obrigatório`);
+      }
+      for (const p of payload.projects) await projectId(p.name, p.color);
+      await tagIds(payload.tags);
+      for (const t of payload.tasks) {
+        const task = await backend.createTask({
+          title: t.title,
+          description: t.description,
+          priority: t.priority,
+          dueDate: t.dueDate,
+          projectId: await projectId(t.project),
+          tagIds: await tagIds(t.tags.map((name) => ({ name }))),
+        });
+        for (const item of t.checklist) {
+          const created = await backend.addChecklistItem(task.id, item.title);
+          if (item.done) await backend.updateChecklistItem(created.id, { done: true });
+        }
+        if (t.completed) {
+          findTask(task.id).completedAt = t.completedAt ?? now();
+        }
+        result.tasks++;
+      }
+      for (const r of payload.routines) {
+        const routine = await backend.createRoutine(
+          {
+            title: r.title,
+            description: r.description,
+            priority: r.priority,
+            projectId: await projectId(r.project),
+            weekdays: r.weekdays,
+            tagIds: await tagIds(r.tags.map((name) => ({ name }))),
+          },
+          today,
+        );
+        if (!r.active) await backend.setRoutineActive(routine.id, false, today);
+        result.routines++;
+      }
+      return result;
+    },
+
     addChecklistItem: async (taskId, title) => {
       const task = findTask(taskId);
       const item = {

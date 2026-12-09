@@ -62,6 +62,20 @@
 - [x] Microanimações: checkbox ao concluir, transições de progresso; respeita "reduzir
       movimento" do Windows
 
+## Fase 4: Importar e exportar ✅
+
+- [x] Importar CSV (detecta `;` do Excel em português ou `,`; lê UTF-8 e Windows-1252), com
+      mapeamento de colunas sugerido pelos cabeçalhos (pt/en)
+- [x] Importar JSON: backup do próprio app (com rotinas e cores) ou lista simples de tarefas
+- [x] Importar Markdown/texto: `- [ ]`/`- [x]`, itens recuados viram checklist, `# Título` vira
+      projeto, atalhos `#tag`, `!alta`/`!media`/`!baixa` e `@hoje`/`@amanhã`/`@10/12`
+- [x] Colar uma lista (várias linhas) no campo de nova tarefa abre a importação
+- [x] Prévia: escolher quais itens entram; duplicadas sinalizadas e desmarcadas; datas
+      inválidas avisadas; projeto padrão para itens sem projeto
+- [x] Importação numa transação só (entra tudo ou nada); cria projetos e tags que faltarem
+- [x] Exportar backup completo (JSON) e planilha (CSV para Excel), com diálogo "Salvar como"
+- [ ] Importar exportações de Todoist e Trello (pós-1.0)
+
 ## Pós-1.0 (backlog)
 
 Checklist modelo nas rotinas, Pomodoro, sincronização na nuvem, Kanban, integração com calendário, versão mobile.

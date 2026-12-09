@@ -6,6 +6,7 @@ import { QuickAdd } from "@/features/tasks/QuickAdd";
 import { TaskDetail } from "@/features/tasks/TaskDetail";
 import { TaskList } from "@/features/tasks/TaskList";
 import { ProgressBar } from "@/components/ProgressBar";
+import { ImportExportView } from "@/features/io/ImportExportView";
 import { RoutinesView } from "@/features/routines/RoutinesView";
 import { StatsView } from "@/features/stats/StatsView";
 import {
@@ -45,6 +46,8 @@ function viewTitle(view: View, projects: Project[]): string {
       return "Rotinas";
     case "stats":
       return "Estatísticas";
+    case "io":
+      return "Importar e exportar";
   }
 }
 
@@ -66,6 +69,8 @@ function subtitle(view: View, open: number, progress: { done: number; total: num
       return "Tarefas que se repetem nos dias escolhidos";
     case "stats":
       return "Seu ritmo nos últimos dias";
+    case "io":
+      return "Traga tarefas de planilhas e listas, ou faça um backup";
     case "today":
       if (progress && progress.total > 0) {
         return `${progress.done} de ${progress.total} concluídas hoje`;
@@ -154,6 +159,7 @@ export default function App() {
           <div className="flex-1 overflow-y-auto px-8 pb-8">
             {loaded && view.kind === "routines" && <RoutinesView today={today} />}
             {loaded && view.kind === "stats" && <StatsView today={today} />}
+            {loaded && view.kind === "io" && <ImportExportView today={today} />}
           </div>
         )}
       </main>

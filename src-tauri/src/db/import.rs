@@ -32,6 +32,10 @@ impl<'c> NameResolver<'c> {
     }
 
     fn project(&mut self, name: Option<&str>) -> Result<Option<i64>> {
+        self.project_colored(name, None)
+    }
+
+    fn project_colored(&mut self, name: Option<&str>, color: Option<&str>) -> Result<Option<i64>> {
         let Some(name) = name.map(str::trim).filter(|n| !n.is_empty()) else {
             return Ok(None);
         };
@@ -53,7 +57,7 @@ impl<'c> NameResolver<'c> {
                 let count: i64 = self
                     .conn
                     .query_row("SELECT COUNT(*) FROM projects", [], |r| r.get(0))?;
-                let color = PROJECT_COLORS[count as usize % PROJECT_COLORS.len()];
+                let color = color.unwrap_or(PROJECT_COLORS[count as usize % PROJECT_COLORS.len()]);
                 self.conn.execute(
                     "INSERT INTO projects (name, color) VALUES (?1, ?2)",
                     params![name, color],
@@ -67,8 +71,13 @@ impl<'c> NameResolver<'c> {
     }
 
     fn tags(&mut self, names: &[String]) -> Result<Vec<i64>> {
+        let named: Vec<(&str, Option<&str>)> = names.iter().map(|n| (n.as_str(), None)).collect();
+        self.tags_colored(&named)
+    }
+
+    fn tags_colored(&mut self, names: &[(&str, Option<&str>)]) -> Result<Vec<i64>> {
         let mut ids = Vec::new();
-        for name in names {
+        for &(name, color) in names {
             let name = name.trim().trim_start_matches('#').trim();
             if name.is_empty() {
                 continue;
@@ -88,8 +97,10 @@ impl<'c> NameResolver<'c> {
                     let id = match existing {
                         Some(id) => id,
                         None => {
-                            self.conn
-                                .execute("INSERT INTO tags (name) VALUES (?1)", [name])?;
+                            self.conn.execute(
+                                "INSERT INTO tags (name, color) VALUES (?1, COALESCE(?2, '#64748b'))",
+                                params![name, color],
+                            )?;
                             self.created.tags += 1;
                             self.conn.last_insert_rowid()
                         }
@@ -110,6 +121,16 @@ pub fn import(conn: &Connection, payload: &ImportPayload, today: &str) -> Result
     let mut names = NameResolver::new(&tx);
     let mut imported_tasks = 0;
     let mut imported_routines = 0;
+
+    for project in &payload.projects {
+        names.project_colored(Some(&project.name), project.color.as_deref())?;
+    }
+    let colored_tags: Vec<(&str, Option<&str>)> = payload
+        .tags
+        .iter()
+        .map(|t| (t.name.as_str(), t.color.as_deref()))
+        .collect();
+    names.tags_colored(&colored_tags)?;
 
     for (index, item) in payload.tasks.iter().enumerate() {
         let line = |e: Error| match e {
@@ -248,7 +269,7 @@ mod tests {
                         ..task("Relatório")
                     },
                 ],
-                routines: vec![],
+                ..Default::default()
             },
             TODAY,
         )
@@ -277,7 +298,6 @@ mod tests {
         let result = import(
             &conn,
             &ImportPayload {
-                tasks: vec![],
                 routines: vec![
                     ImportRoutine {
                         title: "Água".into(),
@@ -292,6 +312,7 @@ mod tests {
                         ..Default::default()
                     },
                 ],
+                ..Default::default()
             },
             TODAY,
         )
@@ -300,6 +321,38 @@ mod tests {
         let all = tasks::list(&conn).unwrap();
         assert_eq!(all.len(), 1);
         assert_eq!(all[0].title, "Água");
+    }
+
+    #[test]
+    fn backup_restaura_cores_sem_duplicar_existentes() {
+        let conn = open_in_memory().unwrap();
+        tags::create(
+            &conn,
+            &TagInput {
+                name: "casa".into(),
+                color: Some("#111111".into()),
+            },
+        )
+        .unwrap();
+        let named = |name: &str, color: &str| crate::models::ImportNamed {
+            name: name.into(),
+            color: Some(color.into()),
+        };
+        let result = import(
+            &conn,
+            &ImportPayload {
+                projects: vec![named("Estudos", "#ec4899")],
+                tags: vec![named("Casa", "#222222"), named("leitura", "#0ea5e9")],
+                ..Default::default()
+            },
+            TODAY,
+        )
+        .unwrap();
+        assert_eq!((result.projects, result.tags), (1, 1));
+        assert_eq!(projects::list(&conn).unwrap()[0].color, "#ec4899");
+        let all_tags = tags::list(&conn).unwrap();
+        assert_eq!(all_tags[0].color, "#111111"); // existente: mantém a cor
+        assert_eq!(all_tags[1].color, "#0ea5e9");
     }
 
     #[test]
@@ -318,7 +371,7 @@ mod tests {
                         ..task("data ruim")
                     },
                 ],
-                routines: vec![],
+                ..Default::default()
             },
             TODAY,
         )

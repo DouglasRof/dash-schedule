@@ -12,6 +12,7 @@ import type {
   Task,
   TaskInput,
 } from "@/types";
+import type { ImportPayload, ImportResult } from "@/features/io/types";
 import { createMemoryBackend } from "./memoryBackend";
 import { tauriBackend } from "./tauriBackend";
 
@@ -42,6 +43,9 @@ export interface Backend {
   deleteRoutine(id: number): Promise<void>;
   /** Cria as tarefas de hoje das rotinas; retorna quantas foram criadas. */
   materializeRoutines(today: string): Promise<number>;
+
+  /** Importa tudo numa transação; projetos e tags por nome (cria os que faltam). */
+  importData(payload: ImportPayload, today: string): Promise<ImportResult>;
 
   addChecklistItem(taskId: number, title: string): Promise<ChecklistItem>;
   updateChecklistItem(id: number, patch: ChecklistItemPatch): Promise<ChecklistItem>;

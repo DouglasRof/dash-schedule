@@ -55,3 +55,47 @@ export function onFloatingCollapse(handler: () => void): () => void {
   const unlisten = listen("floating-collapse", handler);
   return () => void unlisten.then((fn) => fn());
 }
+
+// ---- Arquivos ----
+
+export interface FileFilter {
+  name: string;
+  extensions: string[];
+}
+
+export interface OpenedFile {
+  name: string;
+  content: string;
+}
+
+/** Diálogo "Abrir" (no navegador, um seletor de arquivo comum). `null` se cancelado. */
+export function openTextFile(filters: FileFilter[]): Promise<OpenedFile | null> {
+  if (isTauri()) return invoke("open_text_file", { filters });
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = filters.flatMap((f) => f.extensions.map((e) => `.${e}`)).join(",");
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      resolve(file ? { name: file.name, content: await file.text() } : null);
+    };
+    input.oncancel = () => resolve(null);
+    input.click();
+  });
+}
+
+/** Diálogo "Salvar como" (no navegador, um download). Retorna o caminho, ou `null` se cancelado. */
+export function saveTextFile(
+  defaultName: string,
+  content: string,
+  filter: FileFilter,
+): Promise<string | null> {
+  if (isTauri()) return invoke("save_text_file", { defaultName, content, filter });
+  const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = defaultName;
+  a.click();
+  URL.revokeObjectURL(url);
+  return Promise.resolve(defaultName);
+}

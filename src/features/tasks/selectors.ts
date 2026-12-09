@@ -8,10 +8,12 @@ export type View =
   | { kind: "completed" }
   | { kind: "project"; projectId: number }
   | { kind: "routines" }
-  | { kind: "stats" };
+  | { kind: "stats" }
+  | { kind: "io" };
 
 /** Visões que mostram uma lista de tarefas (as outras são telas próprias). */
-export const isTaskView = (view: View) => view.kind !== "routines" && view.kind !== "stats";
+export const isTaskView = (view: View) =>
+  view.kind !== "routines" && view.kind !== "stats" && view.kind !== "io";
 
 export interface TaskFilters {
   search: string;
@@ -56,6 +58,7 @@ export function inView(task: Task, view: View, today: string): boolean {
       return task.projectId === view.projectId;
     case "routines":
     case "stats":
+    case "io":
       return false;
   }
 }

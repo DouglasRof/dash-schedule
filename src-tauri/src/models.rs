@@ -168,9 +168,21 @@ fn default_true() -> bool {
     true
 }
 
+/// Projeto ou tag com cor (backup). Só é criado se ainda não existir um com o mesmo nome.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportNamed {
+    pub name: String,
+    pub color: Option<String>,
+}
+
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ImportPayload {
+    #[serde(default)]
+    pub projects: Vec<ImportNamed>,
+    #[serde(default)]
+    pub tags: Vec<ImportNamed>,
     #[serde(default)]
     pub tasks: Vec<ImportTask>,
     #[serde(default)]

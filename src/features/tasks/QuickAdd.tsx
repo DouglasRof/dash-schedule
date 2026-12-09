@@ -12,6 +12,7 @@ const placeholders: Record<View["kind"], string> = {
   project: "Adicionar tarefa ao projeto",
   routines: "Adicionar tarefa",
   stats: "Adicionar tarefa",
+  io: "Adicionar tarefa",
 };
 
 /** Campo de adição rápida: digite e Enter. Herda o contexto da visão atual. */
@@ -21,6 +22,7 @@ export const QuickAdd = forwardRef<HTMLInputElement, { today: string }>(function
 ) {
   const view = useAppStore((s) => s.view);
   const createTask = useAppStore((s) => s.createTask);
+  const importPastedText = useAppStore((s) => s.importPastedText);
   const [title, setTitle] = useState("");
 
   async function submit() {
@@ -45,6 +47,14 @@ export const QuickAdd = forwardRef<HTMLInputElement, { today: string }>(function
         ref={ref}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
+        onPaste={(e) => {
+          // Colou uma lista (várias linhas): abre a importação com prévia
+          const text = e.clipboardData.getData("text");
+          if (text.split(/\r?\n/).filter((l) => l.trim()).length > 1) {
+            e.preventDefault();
+            importPastedText(text);
+          }
+        }}
         placeholder={placeholders[view.kind]}
         aria-label="Nova tarefa"
         className="flex-1 bg-transparent text-sm outline-none placeholder:text-neutral-400"

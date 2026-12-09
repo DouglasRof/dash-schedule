@@ -45,6 +45,8 @@ export const tauriBackend: Backend = {
     return created;
   },
 
+  importData: (payload, today) => mutate("import_data", { payload, today }),
+
   addChecklistItem: (taskId, title) => mutate("add_checklist_item", { taskId, title }),
   updateChecklistItem: (id, patch) => mutate("update_checklist_item", { id, patch }),
   deleteChecklistItem: (id) => mutate("delete_checklist_item", { id }),

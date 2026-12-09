@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  ArrowDownUp,
   BarChart3,
   CalendarDays,
   CheckCircle2,
@@ -60,6 +61,12 @@ export function Sidebar({ today }: { today: string }) {
           icon={<BarChart3 className="size-4" />}
           active={current.kind === "stats"}
           onClick={() => setView({ kind: "stats" })}
+        />
+        <NavItem
+          label="Importar e exportar"
+          icon={<ArrowDownUp className="size-4" />}
+          active={current.kind === "io"}
+          onClick={() => setView({ kind: "io" })}
         />
       </ul>
 

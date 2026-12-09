@@ -2,6 +2,7 @@ import { createStore, useStore } from "zustand";
 import { defaultBackend, type Backend } from "@/services/backend";
 import { emptyFilters, type TaskFilters, type View } from "@/features/tasks/selectors";
 import { todayISO } from "@/utils/date";
+import type { ImportPayload, ImportResult } from "@/features/io/types";
 import type {
   ChecklistItemPatch,
   Project,
@@ -24,6 +25,8 @@ export interface AppState {
 
   view: View;
   filters: TaskFilters;
+  /** Texto colado (várias linhas) no campo de nova tarefa, esperando a tela de importação. */
+  pendingImportText: string | null;
   selectedTaskId: number | null;
 
   load(): Promise<void>;
@@ -55,6 +58,11 @@ export interface AppState {
   updateRoutine(id: number, input: RoutineInput): Promise<void>;
   toggleRoutine(id: number): Promise<void>;
   deleteRoutine(id: number): Promise<void>;
+
+  importData(payload: ImportPayload): Promise<ImportResult | undefined>;
+  /** Abre a tela de importação já com esse texto. */
+  importPastedText(text: string): void;
+  clearPendingImportText(): void;
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -105,6 +113,7 @@ export function createAppStore(backend: Backend) {
       error: null,
       view: { kind: "today" },
       filters: emptyFilters,
+      pendingImportText: null,
       selectedTaskId: null,
 
       load: () =>
@@ -241,6 +250,18 @@ export function createAppStore(backend: Backend) {
           replaceRoutine(await backend.setRoutineActive(id, !current.active, todayISO()));
           await refreshTasks();
         }),
+
+      importData: (payload) =>
+        run(async () => {
+          const result = await backend.importData(payload, todayISO());
+          await get().load();
+          return result;
+        }),
+
+      importPastedText: (text) =>
+        set({ pendingImportText: text, view: { kind: "io" }, selectedTaskId: null }),
+
+      clearPendingImportText: () => set({ pendingImportText: null }),
 
       deleteRoutine: (id) =>
         run(async () => {

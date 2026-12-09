@@ -3,7 +3,7 @@
 Gerenciador de tarefas diárias para desktop (Windows). Ele fica na bandeja do sistema, tem um modo
 flutuante e mostra o seu progresso, tudo com um design minimalista.
 
-> Status: **Fase 3 (estatísticas e rotinas)**. Veja o [roadmap](docs/ROADMAP.md).
+> Status: **Fase 4 (importar e exportar)**. Veja o [roadmap](docs/ROADMAP.md).
 
 ## Stack
 
@@ -27,6 +27,10 @@ flutuante e mostra o seu progresso, tudo com um design minimalista.
 - **Rotinas**: tarefas que se repetem nos dias escolhidos (ex.: "Ler e-mails" nos dias úteis).
   A tarefa do dia aparece em Hoje automaticamente.
 - **Estatísticas**: seu ritmo nos últimos dias, sequência, rotinas e projetos.
+
+- **Importar e exportar**: traga tarefas de planilhas (CSV), listas em Markdown/texto ou de um
+  backup (JSON). Colar várias linhas no campo de nova tarefa também importa. Exporte um backup
+  completo ou uma planilha para o Excel.
 
 ## Pré-requisitos
 
