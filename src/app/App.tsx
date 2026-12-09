@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ErrorToast } from "./ErrorToast";
 import { ShortcutHelp } from "./ShortcutHelp";
+import { UpdateBanner } from "./UpdateBanner";
 import { Sidebar } from "./Sidebar";
 import { FilterBar } from "@/features/tasks/FilterBar";
 import { QuickAdd } from "@/features/tasks/QuickAdd";
@@ -214,6 +215,7 @@ export default function App() {
       <Sidebar today={today} />
 
       <main className="flex min-w-0 flex-1 flex-col">
+        <UpdateBanner today={today} />
         <header className="px-8 pt-8 pb-4">
           <h2 className="text-2xl font-semibold tracking-tight">{viewTitle(view, projects)}</h2>
           <p className="mt-1 text-sm text-neutral-500 first-letter:uppercase">

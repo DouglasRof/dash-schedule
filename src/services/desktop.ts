@@ -113,3 +113,17 @@ export const moveIsland = (screenY: number, persist: boolean) =>
   isTauri() ? invoke<void>("move_island", { screenY, persist }) : Promise.resolve();
 
 export const resetIslandPosition = () => call("reset_island_position");
+
+// ---- Backup ----
+
+/** Faz um backup do banco agora; retorna o caminho do arquivo. */
+export const backupNow = () =>
+  isTauri() ? invoke<string>("backup_now") : Promise.resolve("(disponível só no app instalado)");
+
+export const openBackupsFolder = () => call("open_backups_folder");
+
+/** Versão do app (do `tauri.conf.json`, que lê do package.json). */
+export const appVersion = () =>
+  isTauri()
+    ? invoke<{ version: string }>("app_info").then((info) => info.version)
+    : Promise.resolve("dev");

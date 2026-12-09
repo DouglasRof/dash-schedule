@@ -2,6 +2,7 @@
 //! e delegam para `crate::db`, onde fica a lógica (e os testes).
 
 mod app;
+mod backup;
 mod checklist;
 mod files;
 mod health;
@@ -14,6 +15,7 @@ mod tasks;
 mod window;
 
 pub use app::*;
+pub use backup::*;
 pub use checklist::*;
 pub use files::*;
 pub use health::*;

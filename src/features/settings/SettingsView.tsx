@@ -1,6 +1,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { autostartEnabled, isDesktop, resetIslandPosition, setAutostart } from "@/services/desktop";
+import {
+  appVersion,
+  autostartEnabled,
+  backupNow,
+  isDesktop,
+  openBackupsFolder,
+  resetIslandPosition,
+  setAutostart,
+} from "@/services/desktop";
+import { checkForUpdate, installUpdate, type UpdateCheck } from "@/services/updates";
 import { useAppStore } from "@/store/appStore";
 import type { Theme } from "./settings";
 import { SHORTCUTS } from "./shortcuts";
@@ -15,9 +24,15 @@ export function SettingsView() {
   const settings = useAppStore((s) => s.settings);
   const updateSettings = useAppStore((s) => s.updateSettings);
   const [autostart, setAutostartState] = useState<boolean | null>(null);
+  const [version, setVersion] = useState("");
+  const [backupPath, setBackupPath] = useState<string | null>(null);
+  const [update, setUpdate] = useState<UpdateCheck | "checking" | null>(null);
 
   useEffect(() => {
     void autostartEnabled().then(setAutostartState);
+    void appVersion()
+      .then(setVersion)
+      .catch(() => setVersion(""));
   }, []);
 
   return (
@@ -104,6 +119,68 @@ export function SettingsView() {
           </Row>
         </Section>
       )}
+
+      <Section title="Backup">
+        <Row
+          label="Backup automático"
+          hint="Uma cópia do banco por dia, guardando as 7 últimas. Para levar para outro PC, use Importar e exportar."
+        >
+          <div className="flex gap-1">
+            <button
+              type="button"
+              onClick={() => void backupNow().then(setBackupPath)}
+              className="rounded-md px-3 py-1.5 text-sm text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            >
+              Fazer backup agora
+            </button>
+            {isDesktop() && (
+              <button
+                type="button"
+                onClick={() => void openBackupsFolder()}
+                className="rounded-md px-3 py-1.5 text-sm text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+              >
+                Abrir pasta
+              </button>
+            )}
+          </div>
+        </Row>
+        {backupPath && (
+          <p role="status" className="px-4 py-2 text-xs text-neutral-500">
+            Salvo em <span className="font-mono">{backupPath}</span>
+          </p>
+        )}
+      </Section>
+
+      <Section title="Sobre">
+        <Row label="Task App" hint={version ? `Versão ${version}` : undefined}>
+          {update && typeof update === "object" && update.status === "available" ? (
+            <button
+              type="button"
+              onClick={() => void installUpdate(update.update)}
+              className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white"
+            >
+              Instalar versão {update.version}
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={update === "checking"}
+              onClick={() => {
+                setUpdate("checking");
+                void checkForUpdate().then(setUpdate);
+              }}
+              className="rounded-md px-3 py-1.5 text-sm text-neutral-600 hover:bg-neutral-100 disabled:opacity-50 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            >
+              {update === "checking" ? "Verificando…" : "Verificar atualizações"}
+            </button>
+          )}
+        </Row>
+        {update && typeof update === "object" && update.status !== "available" && (
+          <p role="status" className="px-4 py-2 text-xs text-neutral-500">
+            {update.status === "up-to-date" ? "Você está na versão mais recente." : update.reason}
+          </p>
+        )}
+      </Section>
 
       <Section title="Atalhos de teclado">
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 px-4 py-3 text-sm">
