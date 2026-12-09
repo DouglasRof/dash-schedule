@@ -10,6 +10,7 @@ import {
   todayProgress,
 } from "@/features/tasks/selectors";
 import { HealthTasks } from "@/features/health/HealthTasks";
+import { PomodoroChip } from "@/features/pomodoro/PomodoroChip";
 import { activeSlots, pendingHealthCount } from "@/features/health/schedule";
 import { useNow } from "@/hooks/useNow";
 import { useTheme } from "@/hooks/useTheme";
@@ -233,6 +234,7 @@ function Panel({ visible, onCollapse }: { visible: boolean; onCollapse: () => vo
             {done}/{total}
           </span>
         </h1>
+        <PomodoroChip />
         <button
           type="button"
           onClick={() => void showMainWindow()}

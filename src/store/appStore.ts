@@ -9,6 +9,8 @@ import {
   type Settings,
 } from "@/features/settings/settings";
 import type { ImportPayload, ImportResult } from "@/features/io/types";
+import * as pomodoro from "@/features/pomodoro/pomodoro";
+import { setPomodoroAlarms } from "@/services/desktop";
 import type {
   ChecklistItemPatch,
   HealthDose,
@@ -33,6 +35,9 @@ export interface AppState {
   /** Horários de saúde feitos nos últimos 30 dias */
   doses: HealthDose[];
   settings: Settings;
+  pomodoro: pomodoro.PomodoroState;
+  /** Focos concluídos por dia */
+  pomodoroHistory: pomodoro.History;
   loaded: boolean;
   error: string | null;
 
@@ -81,6 +86,14 @@ export interface AppState {
 
   updateSettings(changes: Partial<Settings>): Promise<void>;
 
+  /** Iniciar/continuar; com `taskId`, foca nessa tarefa. */
+  startPomodoro(taskId?: number | null): Promise<void>;
+  pausePomodoro(): Promise<void>;
+  resetPomodoro(): Promise<void>;
+  skipPomodoro(): Promise<void>;
+  /** Aplica as fases que já terminaram (chamado pela janela principal). */
+  tickPomodoro(now?: number): Promise<void>;
+
   importData(payload: ImportPayload): Promise<ImportResult | undefined>;
   /** Abre a tela de importação já com esse texto. */
   importPastedText(text: string): void;
@@ -118,6 +131,20 @@ export function createAppStore(backend: Backend) {
     /** Rotinas criam/alteram/removem tarefas: recarrega a lista. */
     const refreshTasks = async () => set({ tasks: await backend.listTasks() });
 
+    /** Grava o estado do Pomodoro e reagenda os avisos. */
+    async function savePomodoro(state: pomodoro.PomodoroState, history?: pomodoro.History) {
+      set(history ? { pomodoro: state, pomodoroHistory: history } : { pomodoro: state });
+      await backend.setSetting("pomodoro", state);
+      if (history) await backend.setSetting("pomodoroHistory", history);
+    }
+
+    const pomodoroConfig = () => pomodoro.configFrom(get().settings);
+
+    async function changePomodoro(next: pomodoro.PomodoroState) {
+      await savePomodoro(next);
+      await setPomodoroAlarms(pomodoro.alarms(next, pomodoroConfig()));
+    }
+
     const replaceHabit = (habit: HealthHabit) =>
       set((s) => ({ habits: s.habits.map((h) => (h.id === habit.id ? habit : h)) }));
 
@@ -137,6 +164,8 @@ export function createAppStore(backend: Backend) {
       habits: [],
       doses: [],
       settings: defaultSettings,
+      pomodoro: pomodoro.initialState,
+      pomodoroHistory: {},
       loaded: false,
       error: null,
       view: { kind: "today" },
@@ -157,7 +186,18 @@ export function createAppStore(backend: Backend) {
           ]);
           const settings = parseSettings(rawSettings);
           localStorage.setItem(THEME_CACHE_KEY, settings.theme);
-          set({ projects, tags, tasks, routines, habits, doses, settings, loaded: true });
+          set({
+            projects,
+            tags,
+            tasks,
+            routines,
+            habits,
+            doses,
+            settings,
+            pomodoro: pomodoro.parseState(rawSettings.pomodoro),
+            pomodoroHistory: pomodoro.parseHistory(rawSettings.pomodoroHistory),
+            loaded: true,
+          });
         }),
 
       setView: (view) => set({ view, selectedTaskId: null }),
@@ -333,6 +373,32 @@ export function createAppStore(backend: Backend) {
           set((s) => ({ settings: { ...s.settings, ...changes } }));
           if (changes.theme) localStorage.setItem(THEME_CACHE_KEY, changes.theme);
           for (const [key, value] of Object.entries(changes)) await backend.setSetting(key, value);
+        }),
+
+      startPomodoro: (taskId) =>
+        run(() =>
+          changePomodoro(pomodoro.start(get().pomodoro, Date.now(), pomodoroConfig(), taskId)),
+        ),
+
+      pausePomodoro: () =>
+        run(() => changePomodoro(pomodoro.pause(get().pomodoro, Date.now(), pomodoroConfig()))),
+
+      resetPomodoro: () => run(() => changePomodoro(pomodoro.reset(get().pomodoro))),
+
+      skipPomodoro: () =>
+        run(() => changePomodoro(pomodoro.skip(get().pomodoro, Date.now(), pomodoroConfig()))),
+
+      tickPomodoro: (now = Date.now()) =>
+        run(async () => {
+          const current = get().pomodoro;
+          const { state, completedFocus } = pomodoro.advance(current, now, pomodoroConfig());
+          if (state === current) return;
+          const history =
+            completedFocus.length > 0
+              ? pomodoro.addToHistory(get().pomodoroHistory, completedFocus, todayISO())
+              : undefined;
+          // Os avisos desta fase já estavam agendados desde o início do foco
+          await savePomodoro(state, history);
         }),
 
       importData: (payload) =>

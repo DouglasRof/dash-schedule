@@ -33,3 +33,9 @@ pub fn move_island(app: AppHandle, screen_y: f64, persist: bool) -> Result<()> {
 pub fn reset_island_position(app: AppHandle) -> Result<()> {
     Ok(window::reset_island_position(&app)?)
 }
+
+/// Agenda os avisos do Pomodoro (substitui os anteriores; vazio cancela).
+#[tauri::command]
+pub fn set_pomodoro_alarms(app: AppHandle, alarms: Vec<crate::alarms::Alarm>) {
+    crate::alarms::schedule(&app, alarms);
+}

@@ -90,6 +90,35 @@ export function SettingsView() {
         </Row>
       </Section>
 
+      <Section title="Pomodoro">
+        {(
+          [
+            ["pomodoroFocus", "Foco", "minutos", 1, 180],
+            ["pomodoroShortBreak", "Pausa curta", "minutos", 1, 60],
+            ["pomodoroLongBreak", "Pausa longa", "minutos", 1, 120],
+            ["pomodoroLongEvery", "Pausa longa a cada", "focos", 2, 12],
+          ] as const
+        ).map(([key, label, unit, min, max]) => (
+          <Row key={key} label={label}>
+            <label className="flex items-center gap-2 text-sm text-neutral-500">
+              <input
+                type="number"
+                min={min}
+                max={max}
+                value={settings[key]}
+                aria-label={label}
+                onChange={(e) => {
+                  const value = Math.round(Number(e.target.value));
+                  if (value >= min && value <= max) void updateSettings({ [key]: value });
+                }}
+                className="w-16 rounded-md bg-neutral-100 px-2 py-1 text-right text-neutral-900 tabular-nums outline-none focus:ring-1 focus:ring-accent dark:bg-neutral-800 dark:text-neutral-100"
+              />
+              {unit}
+            </label>
+          </Row>
+        ))}
+      </Section>
+
       <Section title="Notificações">
         <Row label="Resumo do dia" hint="Às 8h, as tarefas de hoje e as atrasadas.">
           <Switch
