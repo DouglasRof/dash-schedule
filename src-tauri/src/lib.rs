@@ -17,6 +17,20 @@ use commands::Db;
 
 pub(crate) const DB_FILE: &str = "tasks.db";
 
+#[cfg(debug_assertions)]
+const SHORTCUT_MODIFIERS: Modifiers = Modifiers::CONTROL
+    .union(Modifiers::ALT)
+    .union(Modifiers::SHIFT);
+#[cfg(not(debug_assertions))]
+const SHORTCUT_MODIFIERS: Modifiers = Modifiers::CONTROL.union(Modifiers::ALT);
+
+/// Texto do atalho global (menu da bandeja).
+pub(crate) const SHORTCUT_LABEL: &str = if cfg!(debug_assertions) {
+    "Ctrl+Alt+Shift+Y"
+} else {
+    "Ctrl+Alt+Y"
+};
+
 /// Argumento usado pelo início automático: abre direto na bandeja.
 const ARG_MINIMIZED: &str = "--minimized";
 
@@ -27,8 +41,10 @@ pub(crate) const WINDOW_STATE_FLAGS: StateFlags = StateFlags::SIZE
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // Ctrl+Alt+Y: abre o app para adicionar tarefa (ou esconde, se já estiver em foco)
-    let shortcut = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyY);
+    // Ctrl+Alt+Y: abre o app para adicionar tarefa (ou esconde, se já estiver em foco).
+    // No build de desenvolvimento (Tascker Dev) é Ctrl+Alt+Shift+Y, para poder
+    // rodar ao lado do app instalado.
+    let shortcut = Shortcut::new(Some(SHORTCUT_MODIFIERS), Code::KeyY);
 
     tauri::Builder::default()
         // Precisa ser o primeiro plugin: abrir o app de novo só mostra a janela existente
@@ -87,7 +103,7 @@ pub fn run() {
 
             // Se outro programa já usa o atalho, o app abre normalmente sem ele
             if let Err(e) = app.global_shortcut().register(shortcut) {
-                eprintln!("atalho global Ctrl+Alt+Y indisponível: {e}");
+                eprintln!("atalho global {SHORTCUT_LABEL} indisponível: {e}");
             }
 
             let minimized = std::env::args().any(|a| a == ARG_MINIMIZED);

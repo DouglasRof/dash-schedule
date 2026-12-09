@@ -43,7 +43,17 @@ export function Sidebar({ today }: { today: string }) {
       aria-label="Navegação"
       className="flex w-56 shrink-0 flex-col gap-5 overflow-y-auto bg-neutral-50 px-2 py-4 dark:bg-neutral-950"
     >
-      <h1 className="px-2 text-sm font-semibold tracking-tight">Tascker</h1>
+      <h1 className="flex items-center gap-2 px-2 text-sm font-semibold tracking-tight">
+        Tascker
+        {import.meta.env.DEV && (
+          <span
+            title="Versão de desenvolvimento: dados separados do app instalado"
+            className="rounded bg-orange-500/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-orange-600 dark:text-orange-400"
+          >
+            DEV
+          </span>
+        )}
+      </h1>
 
       <ul className="flex flex-col gap-0.5">
         {views.map(({ view, label, icon: Icon }) => (

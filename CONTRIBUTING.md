@@ -60,6 +60,13 @@ Feitos automaticamente pelo [release-please](https://github.com/googleapis/relea
 2. Ao fazer merge desse PR, é criada a tag `vX.Y.Z` e o instalador do Windows é anexado ao
    GitHub Release.
 
+## Tascker Dev
+
+`npm run app:dev` abre o **Tascker Dev** (`src-tauri/tauri.dev.conf.json`): ícone laranja, selo
+"DEV", atalho global `Ctrl+Alt+Shift+Y` e **banco próprio** em `%APPDATA%\com.taskapp.desktop.dev`.
+Ele roda ao lado do Tascker instalado sem mexer nas suas tarefas reais. Para ter dados de teste,
+exporte um backup JSON no app instalado e importe no Dev.
+
 ## Antes de abrir um PR
 
 ```bash

@@ -53,7 +53,7 @@ Detalhes: https://tauri.app/start/prerequisites/
 
 ```bash
 npm install
-npm run app:dev      # abre o app em modo desenvolvimento
+npm run app:dev      # abre o Tascker Dev (dados separados do app instalado)
 ```
 
 ## Scripts

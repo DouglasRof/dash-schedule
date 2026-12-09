@@ -21,8 +21,15 @@ pub fn sync_autostart(app: &AppHandle, enabled: bool) {
 pub fn setup(app: &App) -> tauri::Result<()> {
     let autostart_enabled = app.autolaunch().is_enabled().unwrap_or(false);
 
-    let open = MenuItem::with_id(app, "open", "Abrir Tascker", true, None::<&str>)?;
-    let new_task = MenuItem::with_id(app, "new_task", "Nova tarefa", true, Some("Ctrl+Alt+Y"))?;
+    let open_label = format!("Abrir {}", app.package_info().name);
+    let open = MenuItem::with_id(app, "open", open_label, true, None::<&str>)?;
+    let new_task = MenuItem::with_id(
+        app,
+        "new_task",
+        "Nova tarefa",
+        true,
+        Some(crate::SHORTCUT_LABEL),
+    )?;
     let floating = MenuItem::with_id(app, "floating", "Modo flutuante", true, None::<&str>)?;
     let autostart = CheckMenuItem::with_id(
         app,
@@ -48,7 +55,7 @@ pub fn setup(app: &App) -> tauri::Result<()> {
     )?;
 
     let mut tray = TrayIconBuilder::with_id("main")
-        .tooltip("Tascker")
+        .tooltip(app.package_info().name.clone())
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(move |app, event| match event.id().as_ref() {

@@ -1,6 +1,10 @@
 /** Atalhos de teclado (mostrados na ajuda `?` e nas configurações). */
 export const SHORTCUTS: { keys: string; action: string }[] = [
-  { keys: "Ctrl+Alt+Y", action: "Abrir o app de qualquer lugar (nova tarefa)" },
+  {
+    // No Tascker Dev (desenvolvimento) o atalho global tem Shift, para não brigar com o instalado
+    keys: import.meta.env.DEV ? "Ctrl+Alt+Shift+Y" : "Ctrl+Alt+Y",
+    action: "Abrir o app de qualquer lugar (nova tarefa)",
+  },
   { keys: "Ctrl+N", action: "Nova tarefa" },
   { keys: "Ctrl+F", action: "Buscar" },
   { keys: "↑ / ↓", action: "Navegar pelas tarefas" },
