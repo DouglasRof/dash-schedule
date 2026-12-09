@@ -3,6 +3,8 @@
 
 mod app;
 mod checklist;
+mod files;
+mod import;
 mod projects;
 mod routines;
 mod tags;
@@ -11,6 +13,8 @@ mod window;
 
 pub use app::*;
 pub use checklist::*;
+pub use files::*;
+pub use import::*;
 pub use projects::*;
 pub use routines::*;
 pub use tags::*;

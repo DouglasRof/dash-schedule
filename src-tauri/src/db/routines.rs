@@ -72,24 +72,31 @@ pub fn get(conn: &Connection, id: i64) -> Result<Routine> {
 }
 
 pub fn create(conn: &Connection, input: &RoutineInput, today: &str) -> Result<Routine> {
-    let input = validate(input)?;
     let tx = conn.unchecked_transaction()?;
-    tx.execute(
-        "INSERT INTO routines (title, description, priority, project_id, weekdays)
-         VALUES (?1, ?2, ?3, ?4, ?5)",
+    let id = insert(&tx, input, true)?;
+    materialize(&tx, today)?;
+    tx.commit()?;
+    get(conn, id)
+}
+
+/// Insere a rotina sem gerar tarefas nem abrir transação (usado também pela importação).
+pub(crate) fn insert(conn: &Connection, input: &RoutineInput, active: bool) -> Result<i64> {
+    let input = validate(input)?;
+    conn.execute(
+        "INSERT INTO routines (title, description, priority, project_id, weekdays, active)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
         params![
             input.title,
             input.description,
             input.priority,
             input.project_id,
-            input.weekdays
+            input.weekdays,
+            active
         ],
     )?;
-    let id = tx.last_insert_rowid();
-    set_tags(&tx, id, &input.tag_ids)?;
-    materialize(&tx, today)?;
-    tx.commit()?;
-    get(conn, id)
+    let id = conn.last_insert_rowid();
+    set_tags(conn, id, &input.tag_ids)?;
+    Ok(id)
 }
 
 /// Atualiza a rotina e as tarefas dela ainda pendentes de hoje em diante.

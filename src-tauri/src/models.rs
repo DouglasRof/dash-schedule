@@ -116,3 +116,72 @@ pub struct RoutineInput {
     #[serde(default)]
     pub tag_ids: Vec<i64>,
 }
+
+// ---- Importação em lote (Fase 4) ----
+// Projetos e tags vêm por nome: os que não existem são criados.
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportChecklistItem {
+    pub title: String,
+    #[serde(default)]
+    pub done: bool,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportTask {
+    pub title: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub priority: u8,
+    pub due_date: Option<String>,
+    pub project: Option<String>,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub completed: bool,
+    /// ISO 8601; se a tarefa está concluída e isto falta, usa o momento da importação
+    pub completed_at: Option<String>,
+    #[serde(default)]
+    pub checklist: Vec<ImportChecklistItem>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportRoutine {
+    pub title: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub priority: u8,
+    pub project: Option<String>,
+    pub weekdays: u8,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default = "default_true")]
+    pub active: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportPayload {
+    #[serde(default)]
+    pub tasks: Vec<ImportTask>,
+    #[serde(default)]
+    pub routines: Vec<ImportRoutine>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportResult {
+    pub tasks: usize,
+    pub routines: usize,
+    pub projects: usize,
+    pub tags: usize,
+}

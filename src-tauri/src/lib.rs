@@ -35,6 +35,7 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(WINDOW_STATE_FLAGS)
@@ -99,6 +100,9 @@ pub fn run() {
             commands::set_routine_active,
             commands::delete_routine,
             commands::materialize_routines,
+            commands::import_data,
+            commands::save_text_file,
+            commands::open_text_file,
             commands::list_tags,
             commands::create_tag,
             commands::delete_tag,

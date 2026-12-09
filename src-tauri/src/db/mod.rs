@@ -1,6 +1,7 @@
 //! Acesso ao SQLite: abertura, migrações e repositórios por entidade.
 
 pub mod checklist;
+pub mod import;
 pub mod projects;
 pub mod routines;
 pub mod tags;

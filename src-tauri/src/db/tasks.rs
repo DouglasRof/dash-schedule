@@ -174,7 +174,7 @@ pub(crate) fn set_tags(conn: &Connection, task_id: i64, tag_ids: &[i64]) -> Resu
     Ok(())
 }
 
-fn validate(input: &TaskInput) -> Result<TaskInput> {
+pub(crate) fn validate(input: &TaskInput) -> Result<TaskInput> {
     let title = required(&input.title, "título da tarefa")?;
     if input.priority > 3 {
         return Err(Error::Validation("prioridade deve ser de 0 a 3".into()));
