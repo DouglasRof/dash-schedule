@@ -121,8 +121,7 @@ function useSlideInFromEdge() {
   useEffect(() => {
     const play = () => {
       if (document.visibilityState !== "visible") return;
-      // `animate` não existe no ambiente de testes (jsdom)
-      ref.current?.animate?.([{ translate: "100% 0" }, { translate: "0 0" }], {
+      ref.current?.animate([{ translate: "100% 0" }, { translate: "0 0" }], {
         duration: 320,
         easing: EASE,
       });
@@ -150,8 +149,7 @@ function Island({ hidden, onOpen }: { hidden: boolean; onOpen: () => void }) {
   // Arrastar para cima/baixo move a ilha na borda; soltar sem mover abre o painel
   const drag = useRef<{ startY: number; dragging: boolean; frame: number } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
-    // `setPointerCapture` não existe no ambiente de testes (jsdom)
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { startY: e.screenY, dragging: false, frame: 0 };
   };
   const onPointerMove = (e: React.PointerEvent) => {
