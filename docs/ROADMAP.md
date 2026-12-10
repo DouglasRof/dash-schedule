@@ -1,5 +1,9 @@
 # Roadmap
 
+> **Status (dezembro de 2026):** as 6 fases e os extras (Pomodoro, anotações rápidas, Tascker Dev)
+> estão prontos na `develop`. Próximo passo: o primeiro lançamento, v1.0.0
+> ([guia](LANCAMENTO.md)).
+
 | Fase | Entrega                                                                | Versão       |
 | ---- | ---------------------------------------------------------------------- | ------------ |
 | 0    | Fundação: projeto, estrutura de pastas, Git, lint, testes, CI/CD       | `v0.1.0`     |
