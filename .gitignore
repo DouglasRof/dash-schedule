@@ -29,3 +29,7 @@ coverage
 # Ambiente
 .env
 .env.*
+
+# Playwright
+test-results
+playwright-report

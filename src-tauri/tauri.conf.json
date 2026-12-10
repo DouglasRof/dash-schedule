@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Task App",
+  "productName": "Tascker",
   "version": "../package.json",
   "identifier": "com.taskapp.desktop",
   "build": {
@@ -13,12 +13,13 @@
     "windows": [
       {
         "label": "main",
-        "title": "Task App",
-        "width": 420,
-        "height": 640,
-        "minWidth": 360,
+        "title": "Tascker",
+        "width": 980,
+        "height": 660,
+        "minWidth": 760,
         "minHeight": 480,
-        "center": true
+        "center": true,
+        "visible": false
       }
     ],
     "security": {
@@ -35,8 +36,21 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "shortDescription": "Gerenciador de tarefas di\u00e1rias",
-    "category": "Productivity"
+    "shortDescription": "Gerenciador de tarefas diárias",
+    "category": "Productivity",
+    "publisher": "Tascker",
+    "copyright": "© 2026 Tascker contributors",
+    "longDescription": "Gerenciador de tarefas diárias para Windows: tarefas, rotinas, saúde, estatísticas e modo flutuante.",
+    "windows": {
+      "nsis": {
+        "languages": ["PortugueseBR"],
+        "installMode": "currentUser",
+        "displayLanguageSelector": false
+      },
+      "wix": {
+        "language": "pt-BR"
+      }
+    }
   },
-  "mainBinaryName": "task-app"
+  "mainBinaryName": "tascker"
 }
